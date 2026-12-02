@@ -7,6 +7,7 @@ import com.example.gymstart.progress.domain.SetPerformance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.gymstart.profile.domain.Units
 
 class ProgressionEngineTest {
 
@@ -69,5 +70,18 @@ class ProgressionEngineTest {
     @Test
     fun `sin historial no hay datos`() {
         assertTrue(ProgressionEngine.recommend(emptyList(), 8, 12) is Recommendation.NoData)
+    }
+
+    @Test
+    fun `en libras sube a un multiplo de 5 lb`() {
+        val kg = 100 / 2.20462 // 100 lb guardadas en kg
+        val rec = ProgressionEngine.recommend(
+            listOf(session(kg, 12, 12, 12)), 8, 12,
+            plateStepKg = ProgressionEngine.plateStepKg(Units.LB),
+        )
+        assertTrue(rec is Recommendation.IncreaseWeight)
+        val lb = (rec as Recommendation.IncreaseWeight).toKg * 2.20462
+        assertEquals(105.0, lb, 0.01)
+        assertTrue(rec.message(Units.LB).contains("lb"))
     }
 }

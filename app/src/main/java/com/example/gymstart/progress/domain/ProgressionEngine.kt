@@ -2,6 +2,8 @@ package com.example.gymstart.progress.domain
 
 import com.example.gymstart.core.util.roundToPlate
 import kotlin.math.max
+import com.example.gymstart.core.util.KG_TO_LB
+import com.example.gymstart.profile.domain.Units
 
 /** Una serie, tal como la necesita el motor (independiente de Room). */
 data class SetPerformance(val weightKg: Double, val reps: Int, val rir: Int?)
@@ -12,29 +14,38 @@ data class SessionPerformance(val sets: List<SetPerformance>) {
 }
 
 sealed interface Recommendation {
-    val message: String
+    /** Texto para el usuario, con el peso en sus unidades (kg o lb). */
+    fun message(units: Units): String
 
     data class IncreaseWeight(val fromKg: Double, val toKg: Double) : Recommendation {
-        override val message = "¡Completaste el rango! Sube a %.1f kg la próxima vez.".format(toKg)
+        override fun message(units: Units) =
+            "¡Completaste el rango! Sube a ${formatWeight(toKg, units)} la próxima vez."
     }
 
     data class KeepWeight(val weightKg: Double) : Recommendation {
-        override val message = "Mantén %.1f kg y busca hacer más repeticiones.".format(weightKg)
+        override fun message(units: Units) =
+            "Mantén ${formatWeight(weightKg, units)} y busca hacer más repeticiones."
     }
 
     data class Deload(val fromKg: Double, val toKg: Double) : Recommendation {
-        override val message =
-            "Llevas varias sesiones por debajo del rango. Baja a %.1f kg o haz una semana de descarga.".format(toKg)
+        override fun message(units: Units) =
+            "Llevas varias sesiones por debajo del rango. Baja a ${formatWeight(toKg, units)} o haz una semana de descarga."
     }
 
     /** Ejercicio con peso corporal en el tope del rango: no hay peso que subir. */
     data object HarderVariant : Recommendation {
-        override val message = "¡Dominas el rango! Añade lastre o pasa a una variante más difícil."
+        override fun message(units: Units) = "¡Dominas el rango! Añade lastre o pasa a una variante más difícil."
     }
 
     data object NoData : Recommendation {
-        override val message = "Registra series para recibir recomendaciones."
+        override fun message(units: Units) = "Registra series para recibir recomendaciones."
     }
+}
+
+/** Convierte un peso guardado en kg al texto en la unidad del usuario, p. ej. "62.5 kg" o "135 lb". */
+fun formatWeight(kg: Double, units: Units): String = when (units) {
+    Units.KG -> "%.1f kg".format(kg)
+    Units.LB -> "%.0f lb".format(kg * KG_TO_LB)
 }
 
 /**
@@ -50,6 +61,11 @@ object ProgressionEngine {
     private const val MIN_INCREASE = 0.025
     private const val MAX_INCREASE = 0.05
     private const val DELOAD_FACTOR = 0.90
+
+    fun plateStepKg(units: Units): Double = when (units){
+        Units.KG -> 2.5
+        Units.LB -> 5.0 / KG_TO_LB
+    }
 
     /** 1RM estimado con la fórmula de Epley: peso × (1 + reps / 30). */
     fun epley1RM(weightKg: Double, reps: Int): Double =

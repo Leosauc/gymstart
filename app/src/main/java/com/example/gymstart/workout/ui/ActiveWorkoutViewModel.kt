@@ -31,6 +31,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import com.example.gymstart.workout.alarm.RestAlarmScheduler
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 data class WorkoutExerciseUi(
     val plan: RoutineExerciseEntity,
@@ -60,6 +64,7 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val routineRepository: RoutineRepository,
     private val exerciseRepository: ExerciseRepository,
     private val workoutDao: WorkoutDao,
+    private val restAlarm: RestAlarmScheduler,
 ) : ViewModel() {
 
     private val routineId: String = checkNotNull(savedStateHandle["routineId"])
@@ -76,6 +81,16 @@ class ActiveWorkoutViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { start() }
+        //programa o cancela el aviso de descanso
+        viewModelScope.launch{
+            _state.map { it.restEndsAt }.distinctUntilChanged().collect{endsAt->val enabled = profileRepository.get(uid)?.notificationsEnabled?: true
+            if (endsAt != null && enabled)restAlarm.schedule(endsAt) else restAlarm.cancel()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        restAlarm.cancel()
     }
 
     private suspend fun start() {
@@ -159,7 +174,10 @@ class ActiveWorkoutViewModel @Inject constructor(
                 val sessions = history.groupBy { it.sessionId }.values.map { sets ->
                     SessionPerformance(sets.map { SetPerformance(it.weightKg, it.reps, it.rir) })
                 }
-                val rec = ProgressionEngine.recommend(sessions, ex.plan.repMin, ex.plan.repMax)
+                val rec = ProgressionEngine.recommend(
+                    sessions, ex.plan.repMin, ex.plan.repMax,
+                    plateStepKg = ProgressionEngine.plateStepKg(_state.value.units),
+                )
                 (ex.exercise?.name ?: ex.plan.exerciseId) to rec
             }
             _state.update { it.copy(restEndsAt = null, summary = summary) }

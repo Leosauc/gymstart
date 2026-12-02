@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 
 /**
@@ -38,14 +40,18 @@ fun RestTimer(
 ) {
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(endsAt) {
         while (true) {
             nowMs = System.currentTimeMillis()
             if (nowMs >= endsAt) {
-                alertRestFinished(context)
-                // TODO: vibración / sonido / notificación si la app está en segundo plano
-                onFinished()
-                break
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    // Si el usuario vuelve tarde, la notificación ya avisó: no repetimos el pitido.
+                    if (nowMs - endsAt < 2_000) alertRestFinished(context)
+                    onFinished()
+                    break
+                }
+                // En segundo plano avisa la notificación; esperamos a que el usuario vuelva.
             }
             delay(250)
         }

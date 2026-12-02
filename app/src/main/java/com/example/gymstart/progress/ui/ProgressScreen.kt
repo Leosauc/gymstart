@@ -94,7 +94,10 @@ class ProgressViewModel @Inject constructor(
                     topWeight = chrono.map { it.topWeight },
                     estimated1RM = chrono.map(ProgressionEngine::bestEstimated1RM),
                     recommendation = if (first == null) Recommendation.NoData
-                    else ProgressionEngine.recommend(sessionsNewestFirst, first.targetRepMin, first.targetRepMax),
+                    else ProgressionEngine.recommend(
+                        sessionsNewestFirst, first.targetRepMin, first.targetRepMax,
+                        plateStepKg = ProgressionEngine.plateStepKg(units),
+                    ),
                 )
             }
         }
@@ -129,7 +132,7 @@ fun ProgressScreen(
             }
         }
         Card {
-            Text(s.recommendation.message, Modifier.padding(12.dp))
+            Text(s.recommendation.message(s.units), Modifier.padding(12.dp))
         }
         LineChart("1RM estimado (Epley)", s.estimated1RM.map { it * factor }, u)
         LineChart("Carga máxima por sesión", s.topWeight.map { it * factor }, u)

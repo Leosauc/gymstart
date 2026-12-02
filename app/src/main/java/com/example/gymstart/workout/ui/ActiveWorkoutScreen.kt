@@ -34,6 +34,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gymstart.profile.domain.Units
 import com.example.gymstart.workout.data.SetEntity
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +50,13 @@ fun ActiveWorkoutScreen(
     val sets by viewModel.loggedSets.collectAsStateWithLifecycle()
     var showExitDialog by remember { mutableStateOf(false) }
     BackHandler(enabled = state.summary == null) {showExitDialog = true }
+    val notificationPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -88,7 +100,7 @@ if (showExitDialog){
         title = {Text("¿Salir del entrenamiento?")},
         text = {
             Text( if (sets.isEmpty())"Todavía no resgistraste ninguna serie."
-            else "Llevas \${sets.size} series registradas."
+            else "Llevas ${sets.size} series registradas."
             )
         },
         confirmButton = {
@@ -118,7 +130,7 @@ if (showExitDialog){
                     if (summary.isEmpty()) Text("No registraste series.")
                     summary.forEach { (name, rec) ->
                         Text(name, style = MaterialTheme.typography.titleSmall)
-                        Text(rec.message, style = MaterialTheme.typography.bodySmall)
+                        Text(rec.message(state.units), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },

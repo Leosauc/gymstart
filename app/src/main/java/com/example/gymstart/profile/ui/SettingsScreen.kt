@@ -20,6 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gymstart.profile.domain.Units
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun SettingsScreen(
@@ -44,6 +50,21 @@ fun SettingsScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Notificaciones", Modifier.weight(1f))
             Switch(p.notificationsEnabled, viewModel::setNotifications)
+        }
+
+        // Android 12+: sin este permiso el aviso de descanso puede llegar con retraso.
+        val context = LocalContext.current
+        if (p.notificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        ) {
+            OutlinedButton(
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Permitir avisos de descanso puntuales") }
         }
 
         OutlinedButton(onClick = onEditProfile, modifier = Modifier.fillMaxWidth()) {
