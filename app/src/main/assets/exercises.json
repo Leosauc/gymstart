@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "exercises": [
     {
       "id": "sentadilla_barra", "name": "Sentadilla con barra",
@@ -7,7 +7,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "SENTADILLA", "isCompound": true,
       "steps": ["Coloca la barra sobre los trapecios y separa los pies al ancho de hombros.", "Inhala, aprieta el abdomen y baja llevando la cadera atrás y abajo.", "Desciende hasta que el muslo quede al menos paralelo al suelo.", "Empuja el suelo y sube manteniendo el pecho arriba."],
       "commonMistakes": ["Rodillas que se van hacia dentro", "Talones que se despegan", "No llegar a la profundidad", "Inclinar demasiado el torso"],
-      "contraindications": ["RODILLA", "ESPALDA_BAJA"], "media": ""
+      "contraindications": ["RODILLA", "ESPALDA_BAJA"], "media": "exercises/sentadilla_barra"
     },
     {
       "id": "sentadilla_goblet", "name": "Sentadilla goblet",
@@ -15,7 +15,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "SENTADILLA", "isCompound": true,
       "steps": ["Sujeta una mancuerna vertical pegada al pecho.", "Baja entre las piernas manteniendo el torso erguido.", "Llega abajo con los codos por dentro de las rodillas y sube."],
       "commonMistakes": ["Redondear la espalda", "Talones que se despegan"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/sentadilla_goblet"
     },
     {
       "id": "sentadilla_peso_corporal", "name": "Sentadilla con peso corporal",
@@ -23,7 +23,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "SENTADILLA", "isCompound": true,
       "steps": ["Pies al ancho de hombros, brazos al frente.", "Baja llevando la cadera atrás hasta donde controles.", "Sube empujando con todo el pie."],
       "commonMistakes": ["Rodillas hacia dentro", "Rebotar abajo"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/sentadilla_peso_corporal"
     },
     {
       "id": "prensa_piernas", "name": "Prensa de piernas",
@@ -31,7 +31,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "SENTADILLA", "isCompound": true,
       "steps": ["Apoya los pies al ancho de hombros en la plataforma.", "Quita los seguros y baja controlando hasta ~90° de rodilla.", "Empuja sin bloquear del todo las rodillas."],
       "commonMistakes": ["Despegar la cadera del respaldo", "Bloquear las rodillas arriba"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/prensa_piernas"
     },
     {
       "id": "peso_muerto_rumano_barra", "name": "Peso muerto rumano con barra",
@@ -39,7 +39,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "BISAGRA", "isCompound": true,
       "steps": ["De pie con la barra en las manos y rodillas ligeramente flexionadas.", "Lleva la cadera atrás deslizando la barra por los muslos.", "Baja hasta sentir tensión en isquios con la espalda neutra y vuelve."],
       "commonMistakes": ["Redondear la espalda", "Alejar la barra del cuerpo", "Flexionar demasiado las rodillas"],
-      "contraindications": ["ESPALDA_BAJA"], "media": ""
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/peso_muerto_rumano_barra"
     },
     {
       "id": "peso_muerto_rumano_mancuernas", "name": "Peso muerto rumano con mancuernas",
@@ -47,7 +47,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "BISAGRA", "isCompound": true,
       "steps": ["Mancuernas frente a los muslos, rodillas suaves.", "Lleva la cadera atrás con la espalda neutra.", "Vuelve apretando glúteos."],
       "commonMistakes": ["Redondear la espalda", "Convertirlo en sentadilla"],
-      "contraindications": ["ESPALDA_BAJA"], "media": ""
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/peso_muerto_rumano_mancuernas"
     },
     {
       "id": "peso_muerto_convencional", "name": "Peso muerto convencional",
@@ -55,7 +55,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "AVANZADO", "pattern": "BISAGRA", "isCompound": true,
       "steps": ["Barra sobre la mitad del pie, agárrala por fuera de las piernas.", "Pecho arriba, espalda neutra, tensa los dorsales.", "Empuja el suelo y extiende cadera y rodillas a la vez."],
       "commonMistakes": ["Redondear la espalda baja", "Tirar con los brazos", "Hiperextender arriba"],
-      "contraindications": ["ESPALDA_BAJA"], "media": ""
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/peso_muerto_convencional"
     },
     {
       "id": "hip_thrust_barra", "name": "Hip thrust con barra",
@@ -63,7 +63,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "BISAGRA", "isCompound": true,
       "steps": ["Espalda alta apoyada en un banco y barra sobre la cadera.", "Empuja con los talones y sube la cadera hasta alinear tronco y muslos.", "Aprieta glúteos arriba y baja controlando."],
       "commonMistakes": ["Arquear la espalda baja", "Empujar con la punta de los pies"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/hip_thrust_barra"
     },
     {
       "id": "puente_gluteo", "name": "Puente de glúteo",
@@ -71,7 +71,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "BISAGRA", "isCompound": true,
       "steps": ["Boca arriba, rodillas flexionadas y pies apoyados.", "Eleva la cadera apretando glúteos.", "Mantén un segundo arriba y baja."],
       "commonMistakes": ["Arquear la espalda baja"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/puente_gluteo"
     },
     {
       "id": "zancada_mancuernas", "name": "Zancada con mancuernas",
@@ -79,7 +79,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "ZANCADA", "isCompound": true,
       "steps": ["De pie con una mancuerna en cada mano.", "Da un paso al frente y baja hasta que ambas rodillas formen ~90°.", "Empuja con la pierna delantera para volver."],
       "commonMistakes": ["Rodilla delantera hacia dentro", "Paso demasiado corto"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/zancada_mancuernas"
     },
     {
       "id": "sentadilla_bulgara", "name": "Sentadilla búlgara",
@@ -87,7 +87,7 @@
       "equipment": "MANCUERNAS", "difficulty": "INTERMEDIO", "pattern": "ZANCADA", "isCompound": true,
       "steps": ["Pie trasero apoyado en un banco.", "Baja recto con el torso ligeramente inclinado.", "Sube empujando con la pierna delantera."],
       "commonMistakes": ["Pie delantero demasiado cerca del banco", "Perder el equilibrio por ir rápido"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/sentadilla_bulgara"
     },
     {
       "id": "zancada_inversa", "name": "Zancada inversa",
@@ -95,7 +95,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "ZANCADA", "isCompound": true,
       "steps": ["Da un paso atrás y baja la rodilla trasera hacia el suelo.", "Vuelve a la posición inicial empujando con la pierna delantera."],
       "commonMistakes": ["Golpear la rodilla contra el suelo"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/zancada_inversa"
     },
     {
       "id": "press_banca_barra", "name": "Press de banca con barra",
@@ -103,7 +103,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
       "steps": ["Acostado, ojos bajo la barra, escápulas juntas y pies firmes.", "Baja la barra a la parte baja del pecho con los codos a ~45°.", "Empuja hasta extender los brazos."],
       "commonMistakes": ["Codos abiertos a 90°", "Rebotar la barra en el pecho", "Despegar la cadera"],
-      "contraindications": ["HOMBRO"], "media": ""
+      "contraindications": ["HOMBRO"], "media": "exercises/press_banca_barra"
     },
     {
       "id": "press_banca_mancuernas", "name": "Press de banca con mancuernas",
@@ -111,7 +111,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
       "steps": ["Acostado en un banco con una mancuerna en cada mano.", "Baja controlando hasta la altura del pecho.", "Empuja juntando ligeramente las mancuernas arriba."],
       "commonMistakes": ["Bajar sin control", "Codos demasiado abiertos"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/press_banca_mancuernas"
     },
     {
       "id": "press_inclinado_mancuernas", "name": "Press inclinado con mancuernas",
@@ -119,7 +119,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
       "steps": ["Banco a 30–45°.", "Baja las mancuernas a los lados del pecho alto.", "Empuja hacia arriba."],
       "commonMistakes": ["Banco demasiado vertical", "Arquear en exceso la espalda"],
-      "contraindications": ["HOMBRO"], "media": ""
+      "contraindications": ["HOMBRO"], "media": "exercises/press_inclinado_mancuernas"
     },
     {
       "id": "flexiones", "name": "Flexiones",
@@ -127,7 +127,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
       "steps": ["Manos algo más abiertas que los hombros, cuerpo en línea recta.", "Baja el pecho cerca del suelo con los codos a ~45°.", "Empuja hasta extender los brazos."],
       "commonMistakes": ["Cadera caída", "Media repetición"],
-      "contraindications": ["MUNECA"], "media": ""
+      "contraindications": ["MUNECA"], "media": "exercises/flexiones"
     },
     {
       "id": "fondos_paralelas", "name": "Fondos en paralelas",
@@ -135,7 +135,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
       "steps": ["Sujétate en las paralelas con los brazos extendidos.", "Baja inclinando ligeramente el torso hasta ~90° de codo.", "Sube empujando."],
       "commonMistakes": ["Bajar demasiado", "Hombros hacia las orejas"],
-      "contraindications": ["HOMBRO"], "media": ""
+      "contraindications": ["HOMBRO"], "media": "exercises/fondos_paralelas"
     },
     {
       "id": "press_militar_barra", "name": "Press militar con barra",
@@ -143,7 +143,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "EMPUJE_VERTICAL", "isCompound": true,
       "steps": ["De pie, barra a la altura de las clavículas.", "Aprieta glúteos y abdomen y empuja la barra sobre la cabeza.", "Baja controlando a la posición inicial."],
       "commonMistakes": ["Arquear la espalda baja", "Empujar la barra hacia delante"],
-      "contraindications": ["HOMBRO", "ESPALDA_BAJA"], "media": ""
+      "contraindications": ["HOMBRO", "ESPALDA_BAJA"], "media": "exercises/press_militar_barra"
     },
     {
       "id": "press_hombro_mancuernas", "name": "Press de hombro con mancuernas",
@@ -151,7 +151,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "EMPUJE_VERTICAL", "isCompound": true,
       "steps": ["Sentado o de pie, mancuernas a la altura de los hombros.", "Empuja hacia arriba sin chocar las mancuernas.", "Baja controlando."],
       "commonMistakes": ["Arquear la espalda", "Rango corto"],
-      "contraindications": ["HOMBRO"], "media": ""
+      "contraindications": ["HOMBRO"], "media": "exercises/press_hombro_mancuernas"
     },
     {
       "id": "flexiones_pica", "name": "Flexiones pica",
@@ -167,7 +167,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "JALON_VERTICAL", "isCompound": true,
       "steps": ["Agarre algo más abierto que los hombros.", "Tira de la barra hacia la parte alta del pecho llevando los codos abajo.", "Sube controlando hasta estirar los brazos."],
       "commonMistakes": ["Balancear el torso", "Tirar detrás de la nuca"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/jalon_pecho"
     },
     {
       "id": "dominadas", "name": "Dominadas",
@@ -175,7 +175,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "INTERMEDIO", "pattern": "JALON_VERTICAL", "isCompound": true,
       "steps": ["Necesitas una barra fija. Cuélgate con agarre prono.", "Sube hasta pasar la barbilla por encima de la barra.", "Baja controlando hasta extender los brazos."],
       "commonMistakes": ["Balancearse", "No extender abajo"],
-      "contraindications": ["HOMBRO", "CODO"], "media": ""
+      "contraindications": ["HOMBRO", "CODO"], "media": "exercises/dominadas"
     },
     {
       "id": "remo_barra", "name": "Remo con barra",
@@ -183,7 +183,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "JALON_HORIZONTAL", "isCompound": true,
       "steps": ["Inclina el torso ~45° con la espalda neutra.", "Lleva la barra hacia el abdomen juntando escápulas.", "Baja controlando."],
       "commonMistakes": ["Redondear la espalda", "Usar impulso"],
-      "contraindications": ["ESPALDA_BAJA"], "media": ""
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/remo_barra"
     },
     {
       "id": "remo_polea_baja", "name": "Remo en polea baja",
@@ -191,7 +191,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "JALON_HORIZONTAL", "isCompound": true,
       "steps": ["Sentado con el pecho erguido.", "Tira del agarre hacia el abdomen.", "Estira los brazos sin redondear la espalda."],
       "commonMistakes": ["Balancear el torso"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/remo_polea_baja"
     },
     {
       "id": "remo_mancuerna", "name": "Remo con mancuerna a una mano",
@@ -199,7 +199,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "JALON_HORIZONTAL", "isCompound": true,
       "steps": ["Apoya una mano y una rodilla en el banco.", "Tira de la mancuerna hacia la cadera.", "Baja controlando."],
       "commonMistakes": ["Girar el torso", "Tirar con el bíceps"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/remo_mancuerna"
     },
     {
       "id": "remo_invertido", "name": "Remo invertido",
@@ -207,7 +207,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "JALON_HORIZONTAL", "isCompound": true,
       "steps": ["Bajo una mesa firme o barra baja, cuerpo recto.", "Tira del pecho hacia la barra.", "Baja controlando."],
       "commonMistakes": ["Cadera caída"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/remo_invertido"
     },
     {
       "id": "curl_biceps_mancuernas", "name": "Curl de bíceps con mancuernas",
@@ -215,7 +215,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Codos pegados al cuerpo.", "Flexiona los codos subiendo las mancuernas.", "Baja lento."],
       "commonMistakes": ["Balancear el cuerpo", "Mover los codos"],
-      "contraindications": ["CODO"], "media": ""
+      "contraindications": ["CODO"], "media": "exercises/curl_biceps_mancuernas"
     },
     {
       "id": "curl_martillo", "name": "Curl martillo",
@@ -223,7 +223,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Agarre neutro (palmas enfrentadas).", "Sube las mancuernas sin mover los codos.", "Baja lento."],
       "commonMistakes": ["Usar impulso"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/curl_martillo"
     },
     {
       "id": "extension_triceps_polea", "name": "Extensión de tríceps en polea",
@@ -231,7 +231,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Codos pegados al cuerpo.", "Extiende los codos empujando hacia abajo.", "Sube controlando."],
       "commonMistakes": ["Separar los codos"],
-      "contraindications": ["CODO"], "media": ""
+      "contraindications": ["CODO"], "media": "exercises/extension_triceps_polea"
     },
     {
       "id": "extension_triceps_mancuerna", "name": "Extensión de tríceps sobre la cabeza",
@@ -239,7 +239,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Sujeta una mancuerna con ambas manos sobre la cabeza.", "Baja detrás de la cabeza flexionando los codos.", "Extiende de vuelta."],
       "commonMistakes": ["Abrir los codos", "Arquear la espalda"],
-      "contraindications": ["HOMBRO", "CODO"], "media": ""
+      "contraindications": ["HOMBRO", "CODO"], "media": "exercises/extension_triceps_mancuerna"
     },
     {
       "id": "flexiones_diamante", "name": "Flexiones diamante",
@@ -247,7 +247,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "INTERMEDIO", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Manos juntas formando un rombo bajo el pecho.", "Baja con los codos pegados.", "Empuja de vuelta."],
       "commonMistakes": ["Cadera caída"],
-      "contraindications": ["MUNECA", "CODO"], "media": ""
+      "contraindications": ["MUNECA", "CODO"], "media": "exercises/flexiones_diamante"
     },
     {
       "id": "elevaciones_laterales", "name": "Elevaciones laterales",
@@ -255,7 +255,7 @@
       "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
       "steps": ["Mancuernas a los lados, codos ligeramente flexionados.", "Eleva los brazos hasta la altura de los hombros.", "Baja lento."],
       "commonMistakes": ["Subir por encima de los hombros", "Usar impulso"],
-      "contraindications": ["HOMBRO"], "media": ""
+      "contraindications": ["HOMBRO"], "media": "exercises/elevaciones_laterales"
     },
     {
       "id": "extension_cuadriceps", "name": "Extensión de cuádriceps",
@@ -263,7 +263,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_INFERIOR", "isCompound": false,
       "steps": ["Ajusta el rodillo sobre los tobillos.", "Extiende las rodillas.", "Baja controlando."],
       "commonMistakes": ["Golpear el peso abajo"],
-      "contraindications": ["RODILLA"], "media": ""
+      "contraindications": ["RODILLA"], "media": "exercises/extension_cuadriceps"
     },
     {
       "id": "curl_femoral", "name": "Curl femoral en máquina",
@@ -271,7 +271,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_INFERIOR", "isCompound": false,
       "steps": ["Rodillo sobre los talones.", "Flexiona las rodillas llevando los talones a los glúteos.", "Vuelve lento."],
       "commonMistakes": ["Levantar la cadera"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/curl_femoral"
     },
     {
       "id": "elevacion_talones", "name": "Elevación de talones",
@@ -279,7 +279,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_INFERIOR", "isCompound": false,
       "steps": ["Puntas de los pies sobre un escalón.", "Sube lo más alto posible.", "Baja hasta estirar la pantorrilla."],
       "commonMistakes": ["Rebotar abajo", "Rango corto"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/elevacion_talones"
     },
     {
       "id": "plancha", "name": "Plancha",
@@ -287,7 +287,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
       "steps": ["Antebrazos en el suelo y cuerpo recto.", "Aprieta glúteos y abdomen.", "Mantén la posición el tiempo indicado (cuenta segundos como repeticiones)."],
       "commonMistakes": ["Cadera caída o demasiado alta"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/plancha"
     },
     {
       "id": "dead_bug", "name": "Dead bug",
@@ -295,7 +295,7 @@
       "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
       "steps": ["Boca arriba con brazos al techo y rodillas a 90°.", "Extiende brazo y pierna contrarios sin despegar la zona lumbar.", "Vuelve y alterna."],
       "commonMistakes": ["Arquear la zona lumbar"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/dead_bug"
     },
     {
       "id": "pallof_press", "name": "Pallof press",
@@ -303,7 +303,7 @@
       "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
       "steps": ["De lado a la polea, agarre a la altura del pecho.", "Extiende los brazos al frente sin dejar que el torso gire.", "Vuelve al pecho."],
       "commonMistakes": ["Rotar el torso"],
-      "contraindications": [], "media": ""
+      "contraindications": [], "media": "exercises/pallof_press"
     }
   ]
 }

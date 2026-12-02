@@ -61,12 +61,11 @@ fun ExerciseDetailScreen(
     ) {
         Text(exercise.name, style = MaterialTheme.typography.headlineSmall)
 
-        // TODO: mostrar la animación/imagen de exercise.media (p. ej. con Coil o un GIF en assets)
-        Card(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Animación del ejercicio")
-            }
-        }
+        ExerciseAnimation(
+            media = exercise.media,
+            contentDescription = exercise.name,
+            modifier = Modifier.fillMaxWidth().aspectRatio(850f/567f),
+        )
 
         Text("Músculos: ${exercise.primaryMuscles.joinToString { it.label }}")
         if (exercise.secondaryMuscles.isNotEmpty()) {
