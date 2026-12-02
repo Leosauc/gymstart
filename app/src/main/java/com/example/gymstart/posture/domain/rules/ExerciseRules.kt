@@ -29,7 +29,7 @@ interface ExerciseRules {
 
 /** Registro de reglas disponibles. Añade aquí nuevas reglas (p. ej. PushUpRules, HingeRules). */
 object RulesRegistry {
-    private val all: List<ExerciseRules> = listOf(SquatRules)
+    private val all: List<ExerciseRules> = listOf(SquatRules, PushUpRules, HingeRules)
 
     fun forExercise(exerciseId: String): ExerciseRules? = all.firstOrNull { exerciseId in it.exerciseIds }
 }
