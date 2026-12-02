@@ -16,6 +16,20 @@ import com.example.gymstart.workout.data.SessionEntity
 import com.example.gymstart.workout.data.SetEntity
 import com.example.gymstart.workout.data.WorkoutDao
 
+/**
+ * CÓMO CAMBIAR LA BASE DE DATOS (sin perder datos de los usuarios):
+ *
+ * 1. Modifica la @Entity (agrega un campo, una tabla nueva, etc.).
+ * 2. Sube `version` en 1 (p. ej. de 1 a 2).
+ * 3. Elige la migración:
+ *    - Cambio simple (columna nueva con valor por defecto, tabla nueva):
+ *        autoMigrations = [AutoMigration(from = 1, to = 2)]
+ *    - Cambio complejo (renombrar, borrar, transformar datos):
+ *        escribe MIGRATION_1_2 en Migrations.kt y agrégala a Migrations.ALL.
+ * 4. Compila: Room genera app/schemas/.../2.json. Súbelo a git junto con el código;
+ *    las AutoMigrations lo necesitan para comparar con la versión anterior.
+ * 5. Prueba actualizando la app sobre una instalación con datos (sin desinstalar).
+ */
 @Database(
     entities = [
         ProfileEntity::class,

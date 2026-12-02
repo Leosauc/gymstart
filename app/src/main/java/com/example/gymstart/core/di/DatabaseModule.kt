@@ -3,6 +3,7 @@ package com.example.gymstart.core.di
 import android.content.Context
 import androidx.room.Room
 import com.example.gymstart.core.database.AppDatabase
+import com.example.gymstart.core.database.Migrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,7 +19,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            .fallbackToDestructiveMigration(dropAllTables = true) // TODO: migraciones reales antes de publicar
+            .addMigrations(*Migrations.ALL) // TODO: migraciones reales antes de publicar
             .build()
 
     @Provides fun provideProfileDao(db: AppDatabase) = db.profileDao()
