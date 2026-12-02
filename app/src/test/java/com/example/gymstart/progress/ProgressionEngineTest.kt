@@ -1,0 +1,73 @@
+package com.example.gymstart.progress
+
+import com.example.gymstart.progress.domain.ProgressionEngine
+import com.example.gymstart.progress.domain.Recommendation
+import com.example.gymstart.progress.domain.SessionPerformance
+import com.example.gymstart.progress.domain.SetPerformance
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProgressionEngineTest {
+
+    /** Atajo: una sesión con el mismo peso en todas las series. */
+    private fun session(weight: Double, vararg reps: Int, rir: Int? = 1) =
+        SessionPerformance(reps.map { SetPerformance(weight, it, rir) })
+
+    @Test
+    fun `epley calcula el 1RM estimado`() {
+        assertEquals(133.33, ProgressionEngine.epley1RM(100.0, 10), 0.01)
+        assertEquals(100.0, ProgressionEngine.epley1RM(100.0, 1), 0.0)
+        assertEquals(0.0, ProgressionEngine.epley1RM(100.0, 0), 0.0)
+    }
+
+    @Test
+    fun `volumen suma peso por repeticiones`() {
+        assertEquals(2400.0, ProgressionEngine.volume(session(100.0, 8, 8, 8)), 0.0)
+    }
+
+    @Test
+    fun `todas las series en el tope con RIR sube el peso`() {
+        val rec = ProgressionEngine.recommend(listOf(session(60.0, 12, 12, 12)), repMin = 8, repMax = 12)
+        assertTrue(rec is Recommendation.IncreaseWeight)
+        rec as Recommendation.IncreaseWeight
+        assertTrue("sube entre 2.5 y 5 kg", rec.toKg in 62.5..65.0)
+    }
+
+    @Test
+    fun `en el tope pero sin RIR mantiene el peso`() {
+        val rec = ProgressionEngine.recommend(listOf(session(60.0, 12, 12, 12, rir = 0)), 8, 12)
+        assertTrue(rec is Recommendation.KeepWeight)
+    }
+
+    @Test
+    fun `dentro del rango mantiene el peso`() {
+        val rec = ProgressionEngine.recommend(listOf(session(60.0, 10, 9, 8)), 8, 12)
+        assertTrue(rec is Recommendation.KeepWeight)
+    }
+
+    @Test
+    fun `dos sesiones seguidas por debajo del rango sugiere descarga`() {
+        val history = listOf(session(60.0, 7, 6, 6), session(60.0, 8, 7, 6))
+        val rec = ProgressionEngine.recommend(history, 8, 12)
+        assertTrue(rec is Recommendation.Deload)
+        assertEquals(55.0, (rec as Recommendation.Deload).toKg, 0.0)
+    }
+
+    @Test
+    fun `una sola sesion por debajo todavia no es descarga`() {
+        val rec = ProgressionEngine.recommend(listOf(session(60.0, 7, 6, 6)), 8, 12)
+        assertTrue(rec is Recommendation.KeepWeight)
+    }
+
+    @Test
+    fun `peso corporal en el tope sugiere variante mas dificil`() {
+        val rec = ProgressionEngine.recommend(listOf(session(0.0, 15, 15, 15)), 10, 15)
+        assertTrue(rec is Recommendation.HarderVariant)
+    }
+
+    @Test
+    fun `sin historial no hay datos`() {
+        assertTrue(ProgressionEngine.recommend(emptyList(), 8, 12) is Recommendation.NoData)
+    }
+}
