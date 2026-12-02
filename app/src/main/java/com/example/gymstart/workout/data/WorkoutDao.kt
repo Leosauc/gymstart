@@ -20,6 +20,9 @@ interface WorkoutDao {
     @Query("DELETE FROM sets WHERE id = :id")
     suspend fun deleteSet(id: String)
 
+    @Query("DELETE FROM sessions WHERE id = :id")
+    suspend fun deleteSession(id: String)
+
     /** Series de la última sesión terminada en la que se hizo el ejercicio (sin contar la actual). */
     @Query(
         """
@@ -61,6 +64,17 @@ interface WorkoutDao {
     fun observeTrainedExerciseIds(ownerId: String): Flow<List<String>>
 
     // --- Sincronización ---
+
+    @Query("SELECT * FROM sessions WHERE ownerId = :ownerId AND finishedAt IS NOT NULL ORDER BY startedAt DESC")
+    fun observeFinishedSessions(ownerId: String): Flow<List<SessionEntity>>
+
+    @Query( """
+        SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
+        WHERE s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        ORDER BY st.completedAt
+        """
+    )
+    fun observeFinishedSets(ownerId: String): Flow<List<SetEntity>>
     @Query("SELECT * FROM sessions WHERE pendienteSync = 1")
     suspend fun pendingSessions(): List<SessionEntity>
 

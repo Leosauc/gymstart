@@ -1,5 +1,6 @@
 package com.example.gymstart.workout.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +43,8 @@ fun ActiveWorkoutScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sets by viewModel.loggedSets.collectAsStateWithLifecycle()
+    var showExitDialog by remember { mutableStateOf(false) }
+    BackHandler(enabled = state.summary == null) {showExitDialog = true }
 
     Scaffold(
         topBar = {
@@ -79,7 +82,33 @@ fun ActiveWorkoutScreen(
             }
         }
     }
+if (showExitDialog){
+    AlertDialog(
+        onDismissRequest = {showExitDialog = false},
+        title = {Text("¿Salir del entrenamiento?")},
+        text = {
+            Text( if (sets.isEmpty())"Todavía no resgistraste ninguna serie."
+            else "Llevas \${sets.size} series registradas."
+            )
+        },
+        confirmButton = {
+            Button(onClick = {
+                showExitDialog = false
+                viewModel.finish()
+            }) {Text("Terminar y guardar")}
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick =  {
+                    showExitDialog = false
+                    viewModel.discard (onClose)
+                }) {Text("Descartar")}
+                TextButton(onClick =  {showExitDialog = false }) {Text("Seguir")}
+            }
+        },
 
+    )
+}
     state.summary?.let { summary ->
         AlertDialog(
             onDismissRequest = onClose,

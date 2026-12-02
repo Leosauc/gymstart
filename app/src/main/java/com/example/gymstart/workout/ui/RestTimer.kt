@@ -19,8 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+
 
 /**
  * Cuenta regresiva del descanso. El estado vive en el ViewModel ([endsAt]) para que
@@ -35,10 +37,12 @@ fun RestTimer(
     onFinished: () -> Unit,
 ) {
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val context = LocalContext.current
     LaunchedEffect(endsAt) {
         while (true) {
             nowMs = System.currentTimeMillis()
             if (nowMs >= endsAt) {
+                alertRestFinished(context)
                 // TODO: vibración / sonido / notificación si la app está en segundo plano
                 onFinished()
                 break

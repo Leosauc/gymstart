@@ -1,5 +1,7 @@
 package com.example.gymstart.progress.ui
 
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,7 +104,9 @@ class ProgressViewModel @Inject constructor(
 }
 
 @Composable
-fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
+fun ProgressScreen(
+    onOpenHistory:() -> Unit,
+    viewModel: ProgressViewModel = hiltViewModel()) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     val factor = if (s.units == Units.LB) 2.20462 else 1.0
     val u = s.units.label
@@ -112,6 +116,9 @@ fun ProgressScreen(viewModel: ProgressViewModel = hiltViewModel()) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Progreso", style = MaterialTheme.typography.headlineSmall)
+        OutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) {
+            Text("Ver historial de entrenamientos")
+        }
         if (s.trained.isEmpty()) {
             Text("Aún no tienes entrenamientos registrados.")
             return@Column

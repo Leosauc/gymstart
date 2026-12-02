@@ -133,6 +133,15 @@ class ActiveWorkoutViewModel @Inject constructor(
 
     fun deleteSet(id: String) = viewModelScope.launch { workoutDao.deleteSet(id) }
 
+    fun discard(onDone: () -> Unit){
+        val sessionId = _state.value.sessionId ?:
+        return onDone()
+            viewModelScope.launch{
+                workoutDao.deleteSession(sessionId)
+                onDone()
+            }
+    }
+
     fun skipRest() = _state.update { it.copy(restEndsAt = null) }
     fun addRest(seconds: Int) = _state.update { s -> s.copy(restEndsAt = (s.restEndsAt ?: now()) + seconds * 1000L, restTotalSeconds = s.restTotalSeconds + seconds) }
 

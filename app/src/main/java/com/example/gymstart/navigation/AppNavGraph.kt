@@ -37,6 +37,7 @@ import com.example.gymstart.posture.camera.RecordScreen
 import com.example.gymstart.posture.ui.AnalysisReportScreen
 import com.example.gymstart.profile.ui.OnboardingScreen
 import com.example.gymstart.profile.ui.SettingsScreen
+import com.example.gymstart.progress.ui.HistoryScreen
 import com.example.gymstart.progress.ui.ProgressScreen
 import com.example.gymstart.routines.ui.RoutineScreen
 import com.example.gymstart.workout.ui.ActiveWorkoutScreen
@@ -57,6 +58,8 @@ object Routes {
     const val WORKOUT = "workout/{routineId}/{dayIndex}"
     const val RECORD = "posture/record/{exerciseId}"
     const val ANALYSIS = "posture/analysis/{exerciseId}/{video}"
+
+    const val HISTORY = "history"
 
     fun exercise(id: String) = "exercise/$id"
     fun workout(routineId: String, dayIndex: Int) = "workout/$routineId/$dayIndex"
@@ -138,7 +141,8 @@ private fun MainScaffold() {
             composable(Routes.EXERCISES) {
                 ExerciseListScreen(onExerciseClick = { nav.navigate(Routes.exercise(it)) })
             }
-            composable(Routes.PROGRESS) { ProgressScreen() }
+            composable(Routes.PROGRESS) { ProgressScreen(onOpenHistory = {nav.navigate(Routes.HISTORY)}) }
+            composable (Routes.HISTORY){ HistoryScreen() }
             composable(Routes.SETTINGS) {
                 SettingsScreen(onEditProfile = { nav.navigate(Routes.EDIT_PROFILE) })
             }
