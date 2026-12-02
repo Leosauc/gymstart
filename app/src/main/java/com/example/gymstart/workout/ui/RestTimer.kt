@@ -1,0 +1,71 @@
+package com.example.gymstart.workout.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+
+/**
+ * Cuenta regresiva del descanso. El estado vive en el ViewModel ([endsAt]) para que
+ * sobreviva a rotaciones; aquí solo se refresca la pantalla cada 250 ms.
+ */
+@Composable
+fun RestTimer(
+    endsAt: Long,
+    totalSeconds: Int,
+    onSkip: () -> Unit,
+    onAdd: (Int) -> Unit,
+    onFinished: () -> Unit,
+) {
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(endsAt) {
+        while (true) {
+            nowMs = System.currentTimeMillis()
+            if (nowMs >= endsAt) {
+                // TODO: vibración / sonido / notificación si la app está en segundo plano
+                onFinished()
+                break
+            }
+            delay(250)
+        }
+    }
+    val remaining = ((endsAt - nowMs) / 1000).coerceAtLeast(0)
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Descanso  %d:%02d".format(remaining / 60, remaining % 60),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { onAdd(15) }) { Text("+15 s") }
+                TextButton(onClick = onSkip) { Text("Saltar") }
+            }
+            LinearProgressIndicator(
+                progress = { if (totalSeconds > 0) remaining / totalSeconds.toFloat() else 0f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}

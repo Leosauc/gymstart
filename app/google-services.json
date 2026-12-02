@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "16227591166",
+    "project_id": "gymstart-2312",
+    "storage_bucket": "gymstart-2312.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16227591166:android:f4042f5894bffae69f96af",
+        "android_client_info": {
+          "package_name": "com.example.gymstart"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "16227591166-tposjn5v9ke0nm7b08a6qcmnplu8d9hg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.gymstart",
+            "certificate_hash": "a10cf0467ebd65356f340f09fb681b5a876f2da2"
+          }
+        },
+        {
+          "client_id": "16227591166-mo14vsb5cjtamvlroa24i783ie02d1md.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0Sr7GZS0K68UBfh3Hk1azxcl2CUBHz5g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "16227591166-mo14vsb5cjtamvlroa24i783ie02d1md.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

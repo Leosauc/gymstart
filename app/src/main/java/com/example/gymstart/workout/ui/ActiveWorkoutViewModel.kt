@@ -1,0 +1,159 @@
+package com.example.gymstart.workout.ui
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gymstart.auth.data.AuthRepository
+import com.example.gymstart.core.util.now
+import com.example.gymstart.exercises.data.ExerciseRepository
+import com.example.gymstart.exercises.domain.Exercise
+import com.example.gymstart.profile.data.ProfileRepository
+import com.example.gymstart.profile.domain.Units
+import com.example.gymstart.progress.domain.ProgressionEngine
+import com.example.gymstart.progress.domain.Recommendation
+import com.example.gymstart.progress.domain.SessionPerformance
+import com.example.gymstart.progress.domain.SetPerformance
+import com.example.gymstart.routines.data.RoutineExerciseEntity
+import com.example.gymstart.routines.data.RoutineRepository
+import com.example.gymstart.workout.data.SessionEntity
+import com.example.gymstart.workout.data.SetEntity
+import com.example.gymstart.workout.data.WorkoutDao
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+import javax.inject.Inject
+
+data class WorkoutExerciseUi(
+    val plan: RoutineExerciseEntity,
+    val exercise: Exercise?,
+    /** Series de la última vez que se hizo este ejercicio. */
+    val lastTime: List<SetEntity>,
+)
+
+data class ActiveWorkoutState(
+    val sessionId: String? = null,
+    val dayName: String = "",
+    val units: Units = Units.KG,
+    val exercises: List<WorkoutExerciseUi> = emptyList(),
+    /** Hora (epoch ms) en que termina el descanso actual; null si no hay descanso. */
+    val restEndsAt: Long? = null,
+    val restTotalSeconds: Int = 0,
+    /** Recomendaciones al terminar, por nombre de ejercicio. */
+    val summary: List<Pair<String, Recommendation>>? = null,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ActiveWorkoutViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    authRepository: AuthRepository,
+    private val profileRepository: ProfileRepository,
+    private val routineRepository: RoutineRepository,
+    private val exerciseRepository: ExerciseRepository,
+    private val workoutDao: WorkoutDao,
+) : ViewModel() {
+
+    private val routineId: String = checkNotNull(savedStateHandle["routineId"])
+    private val dayIndex: Int = checkNotNull(savedStateHandle["dayIndex"])
+    private val uid = authRepository.currentUserNow()?.uid ?: AuthRepository.GUEST_UID
+
+    private val _state = MutableStateFlow(ActiveWorkoutState())
+    val state: StateFlow<ActiveWorkoutState> = _state.asStateFlow()
+
+    private val sessionIdFlow = MutableStateFlow<String?>(null)
+    val loggedSets: StateFlow<List<SetEntity>> = sessionIdFlow
+        .flatMapLatest { id -> if (id == null) emptyFlow() else workoutDao.observeSets(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch { start() }
+    }
+
+    private suspend fun start() {
+        val units = profileRepository.get(uid)?.units ?: Units.KG
+        val items = routineRepository.getDayItems(routineId, dayIndex)
+        val exercises = exerciseRepository.getByIds(items.map { it.exerciseId })
+        val ts = now()
+        val session = SessionEntity(
+            id = UUID.randomUUID().toString(),
+            ownerId = uid,
+            routineId = routineId,
+            dayIndex = dayIndex,
+            dayName = items.firstOrNull()?.dayName.orEmpty(),
+            startedAt = ts,
+            finishedAt = null,
+            updatedAt = ts,
+            pendienteSync = true,
+        )
+        workoutDao.upsertSession(session)
+        sessionIdFlow.value = session.id
+
+        val ui = items.map { plan ->
+            WorkoutExerciseUi(plan, exercises[plan.exerciseId], workoutDao.lastSetsFor(uid, plan.exerciseId, session.id))
+        }
+        _state.update { it.copy(sessionId = session.id, dayName = session.dayName, units = units, exercises = ui) }
+    }
+
+    /** @param weight en las unidades del usuario. */
+    fun logSet(plan: RoutineExerciseEntity, weight: Double, reps: Int, rir: Int?) {
+        val sessionId = _state.value.sessionId ?: return
+        val weightKg = if (_state.value.units == Units.LB) weight / 2.20462 else weight
+        viewModelScope.launch {
+            val setNumber = loggedSets.value.count { it.exerciseId == plan.exerciseId } + 1
+            val ts = now()
+            workoutDao.upsertSet(
+                SetEntity(
+                    id = UUID.randomUUID().toString(),
+                    sessionId = sessionId,
+                    exerciseId = plan.exerciseId,
+                    setNumber = setNumber,
+                    weightKg = weightKg,
+                    reps = reps,
+                    rir = rir,
+                    targetRepMin = plan.repMin,
+                    targetRepMax = plan.repMax,
+                    completedAt = ts,
+                    updatedAt = ts,
+                    pendienteSync = true,
+                )
+            )
+            // Temporizador de descanso automático.
+            _state.update { it.copy(restEndsAt = now() + plan.restSeconds * 1000L, restTotalSeconds = plan.restSeconds) }
+        }
+    }
+
+    fun deleteSet(id: String) = viewModelScope.launch { workoutDao.deleteSet(id) }
+
+    fun skipRest() = _state.update { it.copy(restEndsAt = null) }
+    fun addRest(seconds: Int) = _state.update { s -> s.copy(restEndsAt = (s.restEndsAt ?: now()) + seconds * 1000L, restTotalSeconds = s.restTotalSeconds + seconds) }
+
+    /** Termina la sesión y aplica el motor de progresión a cada ejercicio. */
+    fun finish() {
+        val sessionId = _state.value.sessionId ?: return
+        viewModelScope.launch {
+            val session = workoutDao.getSession(sessionId) ?: return@launch
+            val ts = now()
+            workoutDao.upsertSession(session.copy(finishedAt = ts, updatedAt = ts, pendienteSync = true))
+
+            val summary = _state.value.exercises.mapNotNull { ex ->
+                val history = workoutDao.history(uid, ex.plan.exerciseId)
+                if (history.isEmpty()) return@mapNotNull null
+                val sessions = history.groupBy { it.sessionId }.values.map { sets ->
+                    SessionPerformance(sets.map { SetPerformance(it.weightKg, it.reps, it.rir) })
+                }
+                val rec = ProgressionEngine.recommend(sessions, ex.plan.repMin, ex.plan.repMax)
+                (ex.exercise?.name ?: ex.plan.exerciseId) to rec
+            }
+            _state.update { it.copy(restEndsAt = null, summary = summary) }
+        }
+    }
+}
