@@ -14,11 +14,11 @@ interface WorkoutDao {
     @Query("SELECT * FROM sessions WHERE id = :id")
     suspend fun getSession(id: String): SessionEntity?
 
-    @Query("SELECT * FROM sets WHERE sessionId = :sessionId ORDER BY completedAt")
+    @Query("SELECT * FROM sets WHERE sessionId = :sessionId AND deleted = 0 ORDER BY completedAt")
     fun observeSets(sessionId: String): Flow<List<SetEntity>>
 
-    @Query("DELETE FROM sets WHERE id = :id")
-    suspend fun deleteSet(id: String)
+    @Query("UPDATE sets SET deleted = 1, updatedAt = :now, pendienteSync = 1 WHERE id = :id")
+    suspend fun deleteSet(id: String, now: Long)
 
     @Query("DELETE FROM sessions WHERE id = :id")
     suspend fun deleteSession(id: String)
@@ -26,9 +26,9 @@ interface WorkoutDao {
     /** Series de la última sesión terminada en la que se hizo el ejercicio (sin contar la actual). */
     @Query(
         """
-        SELECT * FROM sets WHERE exerciseId = :exerciseId AND sessionId = (
+        SELECT * FROM sets WHERE exerciseId = :exerciseId AND deleted = 0 AND sessionId = (
             SELECT s.id FROM sessions s JOIN sets st ON st.sessionId = s.id
-            WHERE st.exerciseId = :exerciseId AND s.ownerId = :ownerId
+            WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId
               AND s.finishedAt IS NOT NULL AND s.id != :excludeSessionId
             ORDER BY s.startedAt DESC LIMIT 1
         ) ORDER BY setNumber
@@ -40,7 +40,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE st.exerciseId = :exerciseId AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
         ORDER BY s.startedAt DESC, st.setNumber
         """
     )
@@ -49,7 +49,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE st.exerciseId = :exerciseId AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
         ORDER BY s.startedAt DESC, st.setNumber
         """
     )
@@ -58,7 +58,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT DISTINCT st.exerciseId FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE s.ownerId = :ownerId
+        WHERE s.ownerId = :ownerId AND st.deleted = 0
         """
     )
     fun observeTrainedExerciseIds(ownerId: String): Flow<List<String>>
@@ -70,7 +70,7 @@ interface WorkoutDao {
 
     @Query( """
         SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        WHERE s.ownerId = :ownerId AND s.finishedAt IS NOT NULL AND st.deleted = 0
         ORDER BY st.completedAt
         """
     )

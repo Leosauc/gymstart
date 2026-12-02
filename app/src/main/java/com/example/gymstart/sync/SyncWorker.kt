@@ -144,8 +144,6 @@ class SyncWorker @AssistedInject constructor(
             col(uid, POSTURE).document(it.id).set(it.toDoc()).await()
             postureDao.markSynced(it.id, it.updatedAt)
         }
-        // TODO: las series borradas localmente no se borran en la nube. Para eso, usa borrado lógico
-        //  (campo `deleted`) en lugar de DELETE y filtra en las consultas.
     }
 
     /** Inyectable desde los ViewModels para pedir una sincronización inmediata ("Respaldar ahora"). */

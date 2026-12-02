@@ -19,7 +19,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            .addMigrations(*Migrations.ALL) // TODO: migraciones reales antes de publicar
+            .addMigrations(*Migrations.ALL)
             .build()
 
     @Provides fun provideProfileDao(db: AppDatabase) = db.profileDao()

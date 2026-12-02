@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 /** Una serie registrada. El peso se guarda siempre en kg; la UI convierte a lb si hace falta. */
 @Entity(
@@ -31,6 +32,9 @@ data class SetEntity(
     val targetRepMin: Int,
     val targetRepMax: Int,
     val completedAt: Long,
+    /** Borrado lógico: la serie se oculta pero se conserva para sincronizar el borrado. */
+    @ColumnInfo(defaultValue = "0")
+    val deleted: Boolean = false,
     val updatedAt: Long,
     val pendienteSync: Boolean,
 )

@@ -15,6 +15,7 @@ import com.example.gymstart.routines.data.RoutineExerciseEntity
 import com.example.gymstart.workout.data.SessionEntity
 import com.example.gymstart.workout.data.SetEntity
 import com.example.gymstart.workout.data.WorkoutDao
+import androidx.room.AutoMigration
 
 /**
  * CÓMO CAMBIAR LA BASE DE DATOS (sin perder datos de los usuarios):
@@ -40,7 +41,10 @@ import com.example.gymstart.workout.data.WorkoutDao
         SetEntity::class,
         PostureReportEntity::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // sets.deleted (borrado lógico)
+    ],
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

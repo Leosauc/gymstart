@@ -131,7 +131,7 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
-    fun deleteSet(id: String) = viewModelScope.launch { workoutDao.deleteSet(id) }
+    fun deleteSet(id: String) = viewModelScope.launch { workoutDao.deleteSet(id, now()) }
 
     fun discard(onDone: () -> Unit){
         val sessionId = _state.value.sessionId ?:
