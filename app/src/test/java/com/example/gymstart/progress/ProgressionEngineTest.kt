@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.example.gymstart.profile.domain.Units
+import com.example.gymstart.progress.domain.RecordType
 
 class ProgressionEngineTest {
 
@@ -83,5 +84,39 @@ class ProgressionEngineTest {
         val lb = (rec as Recommendation.IncreaseWeight).toKg * 2.20462
         assertEquals(105.0, lb, 0.01)
         assertTrue(rec.message(Units.LB).contains("lb"))
+    }
+
+    @Test
+    fun `mas peso que nunca es record de peso y de 1RM`() {
+        val history = listOf(session(65.0, 8, 8), session(60.0, 8, 8), session(62.5, 6))
+        val records = ProgressionEngine.newRecords(history)
+        assertTrue(RecordType.WEIGHT in records)
+        assertTrue(RecordType.ESTIMATED_1RM in records)
+    }
+
+    @Test
+    fun `mas reps con el mismo peso es record de 1RM pero no de peso`() {
+        val history = listOf(session(60.0, 12), session(60.0, 10))
+        assertEquals(
+            listOf(RecordType.ESTIMATED_1RM, RecordType.VOLUME),
+            ProgressionEngine.newRecords(history),
+        )
+    }
+
+    @Test
+    fun `igualar el mejor no es record`() {
+        val history = listOf(session(60.0, 10, 10), session(60.0, 10, 10))
+        assertTrue(ProgressionEngine.newRecords(history).isEmpty())
+    }
+
+    @Test
+    fun `la primera vez no cuenta como record`() {
+        assertTrue(ProgressionEngine.newRecords(listOf(session(60.0, 10))).isEmpty())
+    }
+
+    @Test
+    fun `en peso corporal mas repeticiones es record`() {
+        val history = listOf(session(0.0, 16, 12), session(0.0, 15, 15))
+        assertEquals(listOf(RecordType.REPS), ProgressionEngine.newRecords(history))
     }
 }

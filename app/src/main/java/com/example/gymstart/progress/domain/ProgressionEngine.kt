@@ -11,6 +11,13 @@ data class SetPerformance(val weightKg: Double, val reps: Int, val rir: Int?)
 /** Todas las series de un ejercicio dentro de una sesión. */
 data class SessionPerformance(val sets: List<SetPerformance>) {
     val topWeight: Double get() = sets.maxOfOrNull { it.weightKg } ?: 0.0
+    val maxReps: Int get() = sets.maxOfOrNull{it.reps}?:0
+}
+enum class RecordType(val label: String){
+    WEIGHT("peso máximo"),
+    ESTIMATED_1RM("1RM estimado"),
+    VOLUME("volumen"),
+    REPS("repeticiones"),
 }
 
 sealed interface Recommendation {
@@ -62,6 +69,8 @@ object ProgressionEngine {
     private const val MAX_INCREASE = 0.05
     private const val DELOAD_FACTOR = 0.90
 
+    private const val RECORD_EPSILON = 0.01
+
     fun plateStepKg(units: Units): Double = when (units){
         Units.KG -> 2.5
         Units.LB -> 5.0 / KG_TO_LB
@@ -108,5 +117,33 @@ object ProgressionEngine {
         }
 
         return Recommendation.KeepWeight(weight)
+    }
+    /**
+     * Récords batidos en la sesión más reciente frente a todas las anteriores.
+     * La primera vez que se hace un ejercicio no cuenta (no hay con qué comparar).
+     * @param history sesiones de este ejercicio, la más reciente primero.
+     */
+    fun newRecords(history: List<SessionPerformance>): List<RecordType>
+    {
+        val current = history.firstOrNull()?.takeIf {
+            it.sets.isNotEmpty()
+        }?: return emptyList()
+        val previous = history.drop(1).filter { it.sets.isNotEmpty() }
+        if (previous.isEmpty()) return emptyList()
+
+        fun beats(now: Double, best: Double) = now > best + RECORD_EPSILON
+        return buildList {
+            if (current.topWeight <= 0.0){
+                if (current.maxReps > previous.maxOf { it.maxReps })
+                    add(RecordType.REPS)
+            } else {
+                if (beats(current.topWeight, previous.maxOf {
+                    it.topWeight })) add(RecordType.WEIGHT)
+                if (beats(bestEstimated1RM(current), previous.maxOf {
+                    bestEstimated1RM(it) })) add(RecordType.ESTIMATED_1RM)
+                if (beats(volume(current), previous.maxOf {
+                    volume(it) })) add(RecordType.VOLUME)
+            }
+        }
     }
 }

@@ -99,7 +99,7 @@ if (showExitDialog){
         onDismissRequest = {showExitDialog = false},
         title = {Text("¿Salir del entrenamiento?")},
         text = {
-            Text( if (sets.isEmpty())"Todavía no resgistraste ninguna serie."
+            Text( if (sets.isEmpty())"Todavía no registraste ninguna serie."
             else "Llevas ${sets.size} series registradas."
             )
         },
@@ -128,8 +128,17 @@ if (showExitDialog){
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (summary.isEmpty()) Text("No registraste series.")
-                    summary.forEach { (name, rec) ->
+                    summary.forEach { (name, rec, records) ->
                         Text(name, style = MaterialTheme.typography.titleSmall)
+                        if (records.isNotEmpty()){
+                            val labels = records.map { it.label }
+                            val text = if (labels.size == 1) labels[0]
+                            else labels.dropLast(1).joinToString(", ") +
+                                    " y " + labels.last()
+                            Text("\uD83C\uDFC6 ¡Nuevo récord de $text!",
+                                    style= MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,)
+                        }
                         Text(rec.message(state.units), style = MaterialTheme.typography.bodySmall)
                     }
                 }

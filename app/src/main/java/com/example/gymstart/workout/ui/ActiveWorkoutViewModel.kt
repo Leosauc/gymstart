@@ -35,12 +35,19 @@ import com.example.gymstart.workout.alarm.RestAlarmScheduler
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import com.example.gymstart.progress.domain.RecordType
 
 data class WorkoutExerciseUi(
     val plan: RoutineExerciseEntity,
     val exercise: Exercise?,
     /** Series de la última vez que se hizo este ejercicio. */
     val lastTime: List<SetEntity>,
+)
+/** Resultado de un ejercicio al terminar la sesión. */
+data class ExerciseSummary(
+    val name: String,
+    val recommendation: Recommendation,
+    val records: List<RecordType>,
 )
 
 data class ActiveWorkoutState(
@@ -52,7 +59,7 @@ data class ActiveWorkoutState(
     val restEndsAt: Long? = null,
     val restTotalSeconds: Int = 0,
     /** Recomendaciones al terminar, por nombre de ejercicio. */
-    val summary: List<Pair<String, Recommendation>>? = null,
+    val summary: List<ExerciseSummary>? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -171,14 +178,17 @@ class ActiveWorkoutViewModel @Inject constructor(
             val summary = _state.value.exercises.mapNotNull { ex ->
                 val history = workoutDao.history(uid, ex.plan.exerciseId)
                 if (history.isEmpty()) return@mapNotNull null
-                val sessions = history.groupBy { it.sessionId }.values.map { sets ->
+                val bySession = history.groupBy { it.sessionId }
+                val sessions = bySession.values.map { sets ->
                     SessionPerformance(sets.map { SetPerformance(it.weightKg, it.reps, it.rir) })
                 }
                 val rec = ProgressionEngine.recommend(
                     sessions, ex.plan.repMin, ex.plan.repMax,
                     plateStepKg = ProgressionEngine.plateStepKg(_state.value.units),
                 )
-                (ex.exercise?.name ?: ex.plan.exerciseId) to rec
+                // Solo hay récord si el ejercicio se hizo HOY (la sesión más reciente es esta).
+                val records = if (bySession.keys.first() == sessionId) ProgressionEngine.newRecords(sessions) else emptyList()
+                ExerciseSummary(ex.exercise?.name ?: ex.plan.exerciseId, rec, records)
             }
             _state.update { it.copy(restEndsAt = null, summary = summary) }
         }

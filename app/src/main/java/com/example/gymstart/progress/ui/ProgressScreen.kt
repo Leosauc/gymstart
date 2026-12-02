@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import com.example.gymstart.progress.domain.formatWeight
 
 data class ProgressUi(
     val trained: List<Exercise> = emptyList(),
@@ -134,6 +135,32 @@ fun ProgressScreen(
         Card {
             Text(s.recommendation.message(s.units), Modifier.padding(12.dp))
         }
+        val bestWeight = s.topWeight.maxOrNull() ?: 0.0
+        if (bestWeight > 0.0) {
+            Card {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("🏆 Tus récords", style = MaterialTheme.typography.titleMedium)
+                    Text("Peso máximo: ${formatWeight(bestWeight, s.units)}")
+                    Text(
+                        "1RM estimado: ${
+                            formatWeight(
+                                s.estimated1RM.maxOrNull() ?: 0.0,
+                                s.units
+                            )
+                        }"
+                    )
+                    Text(
+                        "Volumen en una sesión: ${
+                            formatWeight(
+                                s.volume.maxOrNull() ?: 0.0,
+                                s.units
+                            )
+                        }"
+                    )
+                }
+            }
+        }
+
         LineChart("1RM estimado (Epley)", s.estimated1RM.map { it * factor }, u)
         LineChart("Carga máxima por sesión", s.topWeight.map { it * factor }, u)
         LineChart("Volumen por sesión (peso × reps)", s.volume.map { it * factor }, u)
