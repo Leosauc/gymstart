@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import com.example.gymstart.routines.domain.WeekProgress
 
 @Composable
 fun RoutineScreen(
@@ -49,11 +52,20 @@ fun RoutineScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Text("Tu rutina: ${routine.name}", style = MaterialTheme.typography.headlineSmall) }
+        state.week?.let { week -> item { WeekCard(week) } }
         items(state.days, key = { it.dayIndex }) { day ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(day.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        if (day.dayIndex in state.doneThisWeek){
+                            Text(
+                                "✓ Hecho",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(end = 8.dp),
+                            )
+                        }
                         Button(onClick = { onStartWorkout(routine.id, day.dayIndex) }) { Text("Empezar") }
                     }
                     day.items.forEach { (item, exercise) ->
@@ -91,5 +103,32 @@ fun RoutineScreen(
             },
             confirmButton = { TextButton(onClick = viewModel::dismissAlternatives) { Text("Cerrar") } },
         )
+    }
+}
+
+@Composable
+private fun WeekCard(week: WeekProgress) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Esta semana: ${week.done} de ${week.goal} entrenamientos",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            LinearProgressIndicator(
+                progress = { (week.done.toFloat() / week.goal).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                when (week.streakWeeks) {
+                    0 -> "Cumple tu objetivo semanal para empezar una racha."
+                    1 -> "🔥 Racha: 1 semana. ¡Sigue así!"
+                    else -> "🔥 Racha: ${week.streakWeeks} semanas seguidas"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }

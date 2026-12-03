@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.gymstart.routines.domain.WeekProgress
+import com.example.gymstart.routines.domain.WeeklyStreak
+import com.example.gymstart.workout.data.WorkoutDao
 
 data class RoutineDayUi(
     val dayIndex: Int,
@@ -32,6 +35,8 @@ data class RoutineDayUi(
 data class RoutineUiState(
     val routine: RoutineEntity? = null,
     val days: List<RoutineDayUi> = emptyList(),
+    val week: WeekProgress? = null,
+    val doneThisWeek: Set<Int> = emptySet(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,6 +46,7 @@ class RoutineViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val routineRepository: RoutineRepository,
     private val exerciseRepository: ExerciseRepository,
+    workoutDao: WorkoutDao,
 ) : ViewModel() {
 
     private val uid = authRepository.currentUserNow()?.uid ?: AuthRepository.GUEST_UID
@@ -51,14 +57,25 @@ class RoutineViewModel @Inject constructor(
             else combine(
                 routineRepository.observeItems(routine.id),
                 exerciseRepository.observeAll(),
-            ) { items, exercises ->
+                workoutDao.observeFinishedSessions(uid),
+            ) { items, exercises, sessions ->
                 val byId = exercises.associateBy { it.id }
+                val days = items.groupBy { it.dayIndex }.map { (idx, list) ->
+                    RoutineDayUi(idx, list.first().dayName, list.map { it to byId[it.exerciseId] })
+                }
+                val thisWeek = WeeklyStreak.weekStart(java.time.LocalDate.now())
                 RoutineUiState(
                     routine = routine,
-                    days = items.groupBy { it.dayIndex }.map { (idx, list) ->
-                        RoutineDayUi(idx, list.first().dayName, list.map { it to byId[it.exerciseId] })
-                    },
+                    days = days,
+                    week = if (days.isEmpty()) null
+                            else WeeklyStreak.compute(sessions.map{it.startedAt},
+                                goal = days.size),
+                    doneThisWeek = sessions
+                        .filter { it.routineId == routine.id && WeeklyStreak.weekOf(it.startedAt) == thisWeek}
+                        .map { it.dayIndex }
+                        .toSet(),
                 )
+
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoutineUiState())
 
