@@ -155,6 +155,16 @@ class ActiveWorkoutViewModel @Inject constructor(
 
     fun deleteSet(id: String) = viewModelScope.launch { workoutDao.deleteSet(id, now()) }
 
+    /** Corrige una serie ya registrada. @param weight en las unidades del usuario. */
+    fun updateSet(set: SetEntity, weight: Double, reps: Int, rir: Int?) {
+        val weightKg = if (_state.value.units == Units.LB) weight / 2.20462 else weight
+        viewModelScope.launch {
+            workoutDao.upsertSet(
+                set.copy(weightKg = weightKg, reps = reps, rir = rir, updatedAt = now(), pendienteSync = true)
+            )
+        }
+    }
+
     fun discard(onDone: () -> Unit){
         val sessionId = _state.value.sessionId ?:
         return onDone()

@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,6 +94,7 @@ fun ActiveWorkoutScreen(
                         logged = sets.filter { it.exerciseId == ex.plan.exerciseId },
                         onLog = { w, r, rir -> viewModel.logSet(ex.plan, w, r, rir) },
                         onDelete = viewModel::deleteSet,
+                        onEdit = viewModel::updateSet,
                     )
                 }
             }
@@ -155,8 +161,10 @@ private fun ExerciseCard(
     logged: List<SetEntity>,
     onLog: (weight: Double, reps: Int, rir: Int?) -> Unit,
     onDelete: (String) -> Unit,
+    onEdit: (SetEntity, weight: Double, reps: Int, rir: Int?) -> Unit,
 ) {
     val factor = if (units == Units.LB) 2.20462 else 1.0
+    var editing by remember { mutableStateOf<SetEntity?>(null) }
     val u = units.label
     val lastWeight = (logged.lastOrNull() ?: ex.lastTime.firstOrNull())?.weightKg?.times(factor)
 
@@ -185,7 +193,12 @@ private fun ExerciseCard(
                             (s.rir?.let { " · RIR $it" } ?: ""),
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { onDelete(s.id) }) { Text("Borrar") }
+                    IconButton(onClick = { editing = s }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Editar serie")
+                    }
+                    IconButton(onClick = { onDelete(s.id) }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Borrar serie")
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -204,6 +217,49 @@ private fun ExerciseCard(
             ) { Text("Registrar serie ${logged.size + 1}") }
         }
     }
+
+    editing?.let { s ->
+        EditSetDialog(s, units, onDismiss = { editing = null }) { w, r, rir ->
+            onEdit(s, w, r, rir)
+            editing = null
+        }
+    }
+}
+
+@Composable
+private fun EditSetDialog(
+    set: SetEntity,
+    units: Units,
+    onDismiss: () -> Unit,
+    onSave: (weight: Double, reps: Int, rir: Int?) -> Unit,
+) {
+    val factor = if (units == Units.LB) 2.20462 else 1.0
+    var weight by remember { mutableStateOf("%.1f".format(set.weightKg * factor)) }
+    var reps by remember { mutableStateOf(set.reps.toString()) }
+    var rir by remember { mutableStateOf(set.rir?.toString() ?: "") }
+    val repsValue = reps.toIntOrNull()?.takeIf { it > 0 }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Editar serie ${set.setNumber}") },
+        text = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumberField(weight, { weight = it }, "Peso (${units.label})", Modifier.weight(1.2f), decimal = true)
+                NumberField(reps, { reps = it }, "Reps", Modifier.weight(1f))
+                NumberField(rir, { rir = it }, "RIR", Modifier.weight(1f))
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val r = repsValue ?: return@Button
+                    onSave(weight.replace(',', '.').toDoubleOrNull() ?: 0.0, r, rir.toIntOrNull())
+                },
+                enabled = repsValue != null,
+            ) { Text("Guardar") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
 }
 
 @Composable
