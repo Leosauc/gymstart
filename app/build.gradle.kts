@@ -44,6 +44,10 @@ android {
     }
 }
 
+android.sourceSets.getByName("androidTest") {
+    assets.directories.add("$projectDir/schemas")
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
@@ -98,11 +102,16 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mediapipe.tasks.vision)
 
+    // room-testing (pruebas de migración) necesita kotlinx-serialization 1.8+; otras librerías
+    // traen la 1.7.3. Alineamos la app para que las pruebas instrumentadas no choquen.
+    implementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:1.8.1"))
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
