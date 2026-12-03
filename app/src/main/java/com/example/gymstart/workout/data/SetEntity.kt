@@ -33,6 +33,8 @@ data class SetEntity(
     val targetRepMax: Int,
     val completedAt: Long,
     /** Borrado lógico: la serie se oculta pero se conserva para sincronizar el borrado. */
+    @ColumnInfo(defaultValue = "NORMAL")
+    val type: String = "NORMAL",
     @ColumnInfo(defaultValue = "0")
     val deleted: Boolean = false,
     val updatedAt: Long,

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.example.gymstart.progress.domain.RecordType
+import com.example.gymstart.workout.domain.SetType
 
 data class WorkoutExerciseUi(
     val plan: RoutineExerciseEntity,
@@ -126,11 +127,15 @@ class ActiveWorkoutViewModel @Inject constructor(
     }
 
     /** @param weight en las unidades del usuario. */
-    fun logSet(plan: RoutineExerciseEntity, weight: Double, reps: Int, rir: Int?) {
+    fun logSet(plan: RoutineExerciseEntity, weight: Double, reps: Int, rir: Int?, type: SetType = SetType.NORMAL) {
         val sessionId = _state.value.sessionId ?: return
         val weightKg = if (_state.value.units == Units.LB) weight / 2.20462 else weight
+        val isWarmup = type == SetType.WARMUP
         viewModelScope.launch {
-            val setNumber = loggedSets.value.count { it.exerciseId == plan.exerciseId } + 1
+            // Los calentamientos se numeran aparte: "Calent. 1, 2…" y "Serie 1, 2…".
+            val setNumber = loggedSets.value.count {
+                it.exerciseId == plan.exerciseId && (it.type == SetType.WARMUP.name) == isWarmup
+            } + 1
             val ts = now()
             workoutDao.upsertSet(
                 SetEntity(
@@ -140,16 +145,19 @@ class ActiveWorkoutViewModel @Inject constructor(
                     setNumber = setNumber,
                     weightKg = weightKg,
                     reps = reps,
-                    rir = rir,
+                    // Al fallo = no quedaban repeticiones en reserva.
+                    rir = if (type == SetType.FAILURE) 0 else rir,
                     targetRepMin = plan.repMin,
                     targetRepMax = plan.repMax,
                     completedAt = ts,
+                    type = type.name,
                     updatedAt = ts,
                     pendienteSync = true,
                 )
             )
-            // Temporizador de descanso automático.
-            _state.update { it.copy(restEndsAt = now() + plan.restSeconds * 1000L, restTotalSeconds = plan.restSeconds) }
+            // Temporizador de descanso automático (más corto tras un calentamiento).
+            val rest = if (isWarmup) WARMUP_REST_SECONDS else plan.restSeconds
+            _state.update { it.copy(restEndsAt = now() + rest * 1000L, restTotalSeconds = rest) }
         }
     }
 
@@ -202,5 +210,9 @@ class ActiveWorkoutViewModel @Inject constructor(
             }
             _state.update { it.copy(restEndsAt = null, summary = summary) }
         }
+    }
+
+    private companion object {
+        const val WARMUP_REST_SECONDS = 60
     }
 }

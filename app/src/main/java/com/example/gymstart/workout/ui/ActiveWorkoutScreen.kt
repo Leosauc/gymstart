@@ -44,6 +44,12 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
+import com.example.gymstart.workout.domain.SetType
+import kotlin.reflect.typeOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +98,7 @@ fun ActiveWorkoutScreen(
                         ex = ex,
                         units = state.units,
                         logged = sets.filter { it.exerciseId == ex.plan.exerciseId },
-                        onLog = { w, r, rir -> viewModel.logSet(ex.plan, w, r, rir) },
+                        onLog = { w, r, rir, type -> viewModel.logSet(ex.plan, w, r, rir, type) },
                         onDelete = viewModel::deleteSet,
                         onEdit = viewModel::updateSet,
                     )
@@ -159,7 +165,7 @@ private fun ExerciseCard(
     ex: WorkoutExerciseUi,
     units: Units,
     logged: List<SetEntity>,
-    onLog: (weight: Double, reps: Int, rir: Int?) -> Unit,
+    onLog: (weight: Double, reps: Int, rir: Int?, type: SetType) -> Unit,
     onDelete: (String) -> Unit,
     onEdit: (SetEntity, weight: Double, reps: Int, rir: Int?) -> Unit,
 ) {
@@ -171,6 +177,7 @@ private fun ExerciseCard(
     var weight by remember(ex.plan.id) { mutableStateOf(lastWeight?.let { "%.1f".format(it) } ?: "") }
     var reps by remember(ex.plan.id) { mutableStateOf("") }
     var rir by remember(ex.plan.id) { mutableStateOf("") }
+    var type by remember(ex.plan.id) { mutableStateOf(SetType.NORMAL) }
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -188,8 +195,13 @@ private fun ExerciseCard(
             }
             logged.forEach { s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    val label = when (SetType.from(s.type)) {
+                        SetType.WARMUP -> "Calent. ${s.setNumber}"
+                        SetType.FAILURE -> "Serie ${s.setNumber} (fallo)"
+                        SetType.NORMAL -> "Serie ${s.setNumber}"
+                    }
                     Text(
-                        "Serie ${s.setNumber}: %.1f %s × %d".format(s.weightKg * factor, u, s.reps) +
+                        "$label: %.1f %s × %d".format(s.weightKg * factor, u, s.reps) +
                             (s.rir?.let { " · RIR $it" } ?: ""),
                         modifier = Modifier.weight(1f),
                     )
@@ -202,6 +214,7 @@ private fun ExerciseCard(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SetTypeSelector(type) { type = it }
                 NumberField(weight, { weight = it }, "Peso ($u)", Modifier.weight(1.2f), decimal = true)
                 NumberField(reps, { reps = it }, "Reps", Modifier.weight(1f))
                 NumberField(rir, { rir = it }, "RIR", Modifier.weight(1f))
@@ -209,12 +222,17 @@ private fun ExerciseCard(
             Button(
                 onClick = {
                     val r = reps.toIntOrNull() ?: return@Button
-                    onLog(weight.replace(',', '.').toDoubleOrNull() ?: 0.0, r, rir.toIntOrNull())
+                    onLog(weight.replace(',', '.').toDoubleOrNull() ?: 0.0, r, rir.toIntOrNull(), type)
                     reps = ""; rir = ""
                 },
                 enabled = reps.toIntOrNull() != null,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Registrar serie ${logged.size + 1}") }
+            ) {
+                Text(
+                    if (type == SetType.WARMUP) "Registrar calentamiento"
+                    else "Registrar serie ${logged.count { it.type != SetType.WARMUP.name } + 1}"
+                )
+            }
         }
     }
 
@@ -225,7 +243,28 @@ private fun ExerciseCard(
         }
     }
 }
-
+/** Botón con la letra del tipo (N / C / F) que abre un menú para cambiarlo. */
+@Composable
+private fun SetTypeSelector(type: SetType, onChange: (SetType) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(
+            onClick = { open = true },
+            contentPadding = PaddingValues(horizontal = 12.dp),
+        ) { Text(type.short) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SetType.entries.forEach { t ->
+                DropdownMenuItem(
+                    text = { Text("${t.short} · ${t.label}") },
+                    onClick = {
+                        onChange(t)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
 @Composable
 private fun EditSetDialog(
     set: SetEntity,

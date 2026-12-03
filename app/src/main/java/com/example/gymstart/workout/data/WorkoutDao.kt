@@ -26,9 +26,9 @@ interface WorkoutDao {
     /** Series de la última sesión terminada en la que se hizo el ejercicio (sin contar la actual). */
     @Query(
         """
-        SELECT * FROM sets WHERE exerciseId = :exerciseId AND deleted = 0 AND sessionId = (
+        SELECT * FROM sets WHERE exerciseId = :exerciseId AND deleted = 0 AND type != 'WARMUP' AND sessionId = (
             SELECT s.id FROM sessions s JOIN sets st ON st.sessionId = s.id
-            WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId
+            WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND st.type != 'WARMUP' AND s.ownerId = :ownerId
               AND s.finishedAt IS NOT NULL AND s.id != :excludeSessionId
             ORDER BY s.startedAt DESC LIMIT 1
         ) ORDER BY setNumber
@@ -40,7 +40,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND st.type != 'WARMUP' AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
         ORDER BY s.startedAt DESC, st.setNumber
         """
     )
@@ -49,7 +49,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT st.* FROM sets st JOIN sessions s ON st.sessionId = s.id
-        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
+        WHERE st.exerciseId = :exerciseId AND st.deleted = 0 AND st.type != 'WARMUP' AND s.ownerId = :ownerId AND s.finishedAt IS NOT NULL
         ORDER BY s.startedAt DESC, st.setNumber
         """
     )

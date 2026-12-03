@@ -77,6 +77,7 @@ internal fun SetEntity.toDoc(ownerId: String): Doc = mapOf(
     "setNumber" to setNumber, "weightKg" to weightKg, "reps" to reps, "rir" to rir,
     "targetRepMin" to targetRepMin, "targetRepMax" to targetRepMax, "completedAt" to completedAt,
     "deleted" to deleted,
+    "type" to type,
     "updatedAt" to updatedAt,
 )
 
@@ -85,6 +86,7 @@ internal fun Doc.toSet() = SetEntity(
     weightKg = double("weightKg"), reps = int("reps"), rir = intOrNull("rir"),
     targetRepMin = int("targetRepMin"), targetRepMax = int("targetRepMax"), completedAt = long("completedAt"),
     deleted = bool("deleted"),
+    type = strOrNull("type") ?: "NORMAL",
     updatedAt = long("updatedAt"), pendienteSync = false,
 )
 
