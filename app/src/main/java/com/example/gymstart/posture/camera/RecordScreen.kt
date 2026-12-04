@@ -1,9 +1,6 @@
 package com.example.gymstart.posture.camera
 
 import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Recording
 import androidx.camera.video.VideoRecordEvent
@@ -38,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.gymstart.core.ui.PermissionGate
 import com.example.gymstart.posture.data.PostureRepository
 import com.example.gymstart.posture.domain.rules.RulesRegistry
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -60,26 +58,21 @@ fun RecordScreen(
     onRecorded: (exerciseId: String, videoFileName: String) -> Unit,
     viewModel: RecordViewModel = hiltViewModel(),
 ) {
+    PermissionGate(
+        permission = Manifest.permission.CAMERA,
+        rationale = "Necesitamos la cámara para grabar tu técnica. El video no sale de tu teléfono.",
+    ) {
+        Recorder(onRecorded, viewModel)
+    }
+}
+
+@Composable
+private fun Recorder(
+    onRecorded: (exerciseId: String, videoFileName: String) -> Unit,
+    viewModel: RecordViewModel,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-
-    var hasPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        )
-    }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPermission = it }
-    LaunchedEffect(Unit) { if (!hasPermission) launcher.launch(Manifest.permission.CAMERA) }
-
-    if (!hasPermission) {
-        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Necesitamos la cámara para grabar tu técnica. El video no sale de tu teléfono.")
-                Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) { Text("Dar permiso") }
-            }
-        }
-        return
-    }
 
     val controller = remember {
         LifecycleCameraController(context).apply {

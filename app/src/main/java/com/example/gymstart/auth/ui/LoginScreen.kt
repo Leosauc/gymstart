@@ -50,6 +50,8 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
                 onValueChange = viewModel::onEmailChange,
                 label = { Text("Correo") },
                 singleLine = true,
+                isError = state.emailError != null,
+                supportingText = state.emailError?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -59,6 +61,8 @@ fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
                 onValueChange = viewModel::onPasswordChange,
                 label = { Text("Contraseña") },
                 singleLine = true,
+                isError = state.passwordError != null,
+                supportingText = state.passwordError?.let { { Text(it) } },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),

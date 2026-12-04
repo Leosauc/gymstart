@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gymstart.auth.data.AuthRepository
+import com.example.gymstart.auth.domain.CredentialsValidator
 import com.example.gymstart.core.util.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,8 @@ data class LoginUiState(
     val isRegister: Boolean = false,
     val loading: Boolean = false,
     val error: String? = null,
+    val emailError: String? = null,
+    val passwordError: String? = null,
 )
 
 @HiltViewModel
@@ -29,14 +32,16 @@ class LoginViewModel @Inject constructor(
     private val _state = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
-    fun onEmailChange(v: String) = _state.update { it.copy(email = v.trim(), error = null) }
-    fun onPasswordChange(v: String) = _state.update { it.copy(password = v, error = null) }
+    fun onEmailChange(v: String) = _state.update { it.copy(email = v.trim(), error = null, emailError = null) }
+    fun onPasswordChange(v: String) = _state.update { it.copy(password = v, error = null, passwordError = null) }
     fun toggleMode() = _state.update { it.copy(isRegister = !it.isRegister, error = null) }
 
     fun submit() {
         val s = _state.value
-        if (s.email.isBlank() || s.password.length < 6) {
-            _state.update { it.copy(error = "Correo válido y contraseña de al menos 6 caracteres") }
+        val emailError = CredentialsValidator.emailError(s.email)
+        val passwordError = CredentialsValidator.passwordError(s.password)
+        if (emailError != null || passwordError != null) {
+            _state.update { it.copy(emailError = emailError, passwordError = passwordError) }
             return
         }
         viewModelScope.launch {

@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +60,7 @@ fun ActiveWorkoutScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sets by viewModel.loggedSets.collectAsStateWithLifecycle()
-    var showExitDialog by remember { mutableStateOf(false) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = state.summary == null) {showExitDialog = true }
     val notificationPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -170,14 +171,16 @@ private fun ExerciseCard(
     onEdit: (SetEntity, weight: Double, reps: Int, rir: Int?) -> Unit,
 ) {
     val factor = if (units == Units.LB) 2.20462 else 1.0
-    var editing by remember { mutableStateOf<SetEntity?>(null) }
+    // rememberSaveable: lo escrito sobrevive al girar la pantalla (la Activity se recrea).
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = logged.firstOrNull { it.id == editingId }
     val u = units.label
     val lastWeight = (logged.lastOrNull() ?: ex.lastTime.firstOrNull())?.weightKg?.times(factor)
 
-    var weight by remember(ex.plan.id) { mutableStateOf(lastWeight?.let { "%.1f".format(it) } ?: "") }
-    var reps by remember(ex.plan.id) { mutableStateOf("") }
-    var rir by remember(ex.plan.id) { mutableStateOf("") }
-    var type by remember(ex.plan.id) { mutableStateOf(SetType.NORMAL) }
+    var weight by rememberSaveable(ex.plan.id) { mutableStateOf(lastWeight?.let { "%.1f".format(it) } ?: "") }
+    var reps by rememberSaveable(ex.plan.id) { mutableStateOf("") }
+    var rir by rememberSaveable(ex.plan.id) { mutableStateOf("") }
+    var type by rememberSaveable(ex.plan.id) { mutableStateOf(SetType.NORMAL) }
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -205,7 +208,7 @@ private fun ExerciseCard(
                             (s.rir?.let { " · RIR $it" } ?: ""),
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = { editing = s }) {
+                    IconButton(onClick = { editingId = s.id }) {
                         Icon(Icons.Default.Edit, contentDescription = "Editar serie")
                     }
                     IconButton(onClick = { onDelete(s.id) }) {
@@ -237,9 +240,9 @@ private fun ExerciseCard(
     }
 
     editing?.let { s ->
-        EditSetDialog(s, units, onDismiss = { editing = null }) { w, r, rir ->
+        EditSetDialog(s, units, onDismiss = { editingId = null }) { w, r, rir ->
             onEdit(s, w, r, rir)
-            editing = null
+            editingId = null
         }
     }
 }
@@ -273,9 +276,9 @@ private fun EditSetDialog(
     onSave: (weight: Double, reps: Int, rir: Int?) -> Unit,
 ) {
     val factor = if (units == Units.LB) 2.20462 else 1.0
-    var weight by remember { mutableStateOf("%.1f".format(set.weightKg * factor)) }
-    var reps by remember { mutableStateOf(set.reps.toString()) }
-    var rir by remember { mutableStateOf(set.rir?.toString() ?: "") }
+    var weight by rememberSaveable { mutableStateOf("%.1f".format(set.weightKg * factor)) }
+    var reps by rememberSaveable { mutableStateOf(set.reps.toString()) }
+    var rir by rememberSaveable { mutableStateOf(set.rir?.toString() ?: "") }
     val repsValue = reps.toIntOrNull()?.takeIf { it > 0 }
 
     AlertDialog(
