@@ -107,6 +107,8 @@ dependencies {
     implementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:1.8.1"))
 
     testImplementation(libs.junit)
+    // org.json real para leer exercises.json en las pruebas de PC (el de Android solo existe en el teléfono).
+    testImplementation(libs.org.json)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
+import com.example.gymstart.auth.data.AuthRepository
 import com.example.gymstart.exercises.domain.ExerciseFilter
+import com.example.gymstart.profile.data.ProfileRepository
+import com.example.gymstart.profile.domain.Profile
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -45,13 +48,22 @@ import javax.inject.Inject
 @HiltViewModel
 class ExerciseListViewModel @Inject constructor(
     repository: ExerciseRepository,
+    authRepository: AuthRepository,
+    profileRepository: ProfileRepository,
 ) : ViewModel() {
     val filter = MutableStateFlow(ExerciseFilter())
 
+    private val uid = authRepository.currentUserNow()?.uid ?: AuthRepository.GUEST_UID
+
+    /** Cuestionario del usuario: lo usa el filtro "Apto para mí". */
+    val profile: StateFlow<Profile?> = profileRepository.observe(uid)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val exercises: StateFlow<List<Exercise>> =
-        combine(repository.observeAll(), filter) { all, f -> all.filter(f::matches) }
+        combine(repository.observeAll(), filter, profile) { all, f, p -> all.filter { f.matches(it, p) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    fun toggleSuitable() = filter.update { it.copy(onlySuitable = !it.onlySuitable) }
     fun setQuery(q: String) = filter.update { it.copy(query = q) }
     fun toggleMuscle(m: Muscle) = filter.update { it.copy(muscle = if (it.muscle == m) null else m) }
     fun toggleEquipment(e: Equipment) = filter.update { it.copy(equipment = if (it.equipment == e) null else e) }
@@ -66,6 +78,7 @@ fun ExerciseListScreen(
 ) {
     val list by viewModel.exercises.collectAsStateWithLifecycle()
     val f by viewModel.filter.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,6 +87,16 @@ fun ExerciseListScreen(
                 label = { Text("Buscar ejercicio") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(f.onlySuitable, viewModel::toggleSuitable, { Text("Apto para mí") })
+                profile?.takeIf { f.onlySuitable }?.let { p ->
+                    Text(
+                        suitableSummary(p),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             ChipRow(Muscle.entries, f.muscle, { it.label }, viewModel::toggleMuscle)
             ChipRow(Equipment.entries, f.equipment, { it.label }, viewModel::toggleEquipment)
             ChipRow(Level.entries, f.level, { it.label }, viewModel::toggleLevel)
@@ -110,6 +133,11 @@ fun ExerciseListScreen(
         }
     }
 }
+
+/** "Mancuernas · Principiante · sin: Muñeca, Cadera" */
+private fun suitableSummary(p: Profile): String =
+    listOf(p.equipment.label, p.level.label).joinToString(" · ") +
+        if (p.injuries.isEmpty()) "" else " · sin: " + p.injuries.sortedBy { it.ordinal }.joinToString { it.label }
 
 @Composable
 private fun <T> ChipRow(items: List<T>, selected: T?, label: (T) -> String, onClick: (T) -> Unit) {

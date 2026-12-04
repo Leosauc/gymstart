@@ -6,7 +6,9 @@ import com.example.gymstart.exercises.domain.MovementPattern
 import com.example.gymstart.exercises.domain.Muscle
 import com.example.gymstart.exercises.domain.normalizedForSearch
 import com.example.gymstart.profile.domain.Equipment
+import com.example.gymstart.profile.domain.Injury
 import com.example.gymstart.profile.domain.Level
+import com.example.gymstart.profile.domain.Profile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,6 +61,23 @@ class ExerciseFilterTest {
     fun `combina busqueda y filtros`() {
         val f = ExerciseFilter(query = "curl", equipment = Equipment.MANCUERNAS)
         assertFalse("el curl es en polea", f.matches(curl))
+    }
+
+    @Test
+    fun `apto para mi respeta equipo, nivel y lesiones`() {
+        val profile = Profile(
+            uid = "u", level = Level.PRINCIPIANTE, equipment = Equipment.MANCUERNAS,
+            injuries = setOf(Injury.MUNECA),
+        )
+        val f = ExerciseFilter(onlySuitable = true)
+        val wrist = ex("Flexiones", listOf(Muscle.PECHO), equipment = Equipment.PESO_CORPORAL).copy(contraindications = listOf(Injury.MUNECA))
+        val advanced = ex("Curl avanzado", listOf(Muscle.BICEPS), level = Level.AVANZADO)
+
+        assertTrue("mancuernas y principiante", f.matches(banca, profile))
+        assertFalse("necesita gimnasio", f.matches(curl, profile))
+        assertFalse("lesión de muñeca", f.matches(wrist, profile))
+        assertFalse("nivel demasiado alto", f.matches(advanced, profile))
+        assertTrue("sin el filtro se ve todo", ExerciseFilter().matches(wrist, profile))
     }
 
     @Test

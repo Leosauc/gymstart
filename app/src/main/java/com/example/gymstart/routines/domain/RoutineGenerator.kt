@@ -54,7 +54,7 @@ object RoutineGenerator {
      * Súbelo cuando cambien las reglas: las rutinas guardadas con otra versión se
      * regeneran al abrir la app (ver RoutineRepository.profileKey).
      */
-    const val VERSION = 3
+    const val VERSION = 4
 
     /** Un hueco de la plantilla. Si se indica [muscle], se prefiere un ejercicio que lo trabaje. */
     data class Slot(val pattern: MovementPattern, val muscle: Muscle? = null)
