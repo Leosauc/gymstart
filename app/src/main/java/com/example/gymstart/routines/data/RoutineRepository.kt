@@ -24,6 +24,9 @@ class RoutineRepository @Inject constructor(
         val active = dao.getActive(profile.uid)
         if (active != null && active.profileKey == key) return
 
+        // Asegura que el catálogo esté al día antes de elegir ejercicios: si la app acaba de
+        // actualizarse, la carga del catálogo nuevo puede no haber terminado todavía.
+        exerciseRepository.seedIfNeeded()
         val generated = RoutineGenerator.generate(profile, exerciseRepository.getAll())
         val ts = now()
         val routineId = UUID.randomUUID().toString()

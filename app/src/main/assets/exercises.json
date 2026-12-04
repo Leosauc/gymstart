@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "exercises": [
     {
       "id": "sentadilla_barra", "name": "Sentadilla con barra",
@@ -304,6 +304,222 @@
       "steps": ["De lado a la polea, agarre a la altura del pecho.", "Extiende los brazos al frente sin dejar que el torso gire.", "Vuelve al pecho."],
       "commonMistakes": ["Rotar el torso"],
       "contraindications": [], "media": "exercises/pallof_press"
+    },
+    {
+      "id": "aperturas_mancuernas", "name": "Aperturas con mancuernas",
+      "primaryMuscles": ["PECHO"], "secondaryMuscles": ["HOMBROS"],
+      "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Acostado en un banco plano, mancuernas arriba con los codos ligeramente flexionados.", "Abre los brazos en arco hasta sentir estiramiento en el pecho.", "Vuelve a juntar las mancuernas arriba apretando el pecho."],
+      "commonMistakes": ["Bajar demasiado y forzar el hombro", "Estirar del todo los codos"],
+      "contraindications": ["HOMBRO"], "media": "exercises/aperturas_mancuernas"
+    },
+    {
+      "id": "cruce_polea", "name": "Cruce de poleas",
+      "primaryMuscles": ["PECHO"], "secondaryMuscles": ["HOMBROS"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["De pie entre dos poleas altas, un agarre en cada mano y un pie adelantado.", "Con los codos un poco flexionados, junta las manos delante del pecho.", "Regresa despacio hasta sentir el estiramiento."],
+      "commonMistakes": ["Usar el impulso del cuerpo", "Convertirlo en un press doblando mucho los codos"],
+      "contraindications": ["HOMBRO"], "media": "exercises/cruce_polea"
+    },
+    {
+      "id": "press_pecho_maquina", "name": "Press de pecho en máquina",
+      "primaryMuscles": ["PECHO"], "secondaryMuscles": ["TRICEPS", "HOMBROS"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "EMPUJE_HORIZONTAL", "isCompound": true,
+      "steps": ["Ajusta el asiento para que los agarres queden a la altura del pecho.", "Empuja hacia delante hasta casi estirar los brazos.", "Regresa controlando sin que las placas choquen."],
+      "commonMistakes": ["Despegar la espalda del respaldo", "Encoger los hombros"],
+      "contraindications": [], "media": "exercises/press_pecho_maquina"
+    },
+    {
+      "id": "face_pull", "name": "Face pull en polea",
+      "primaryMuscles": ["ESPALDA", "HOMBROS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Polea alta con cuerda, agarra un extremo en cada mano.", "Tira hacia la cara separando las manos y llevando los codos atrás y arriba.", "Aprieta los omóplatos un segundo y regresa despacio."],
+      "commonMistakes": ["Tirar con la espalda baja inclinándose atrás", "Usar demasiado peso"],
+      "contraindications": [], "media": "exercises/face_pull"
+    },
+    {
+      "id": "pajaros_mancuernas", "name": "Pájaros con mancuernas",
+      "primaryMuscles": ["HOMBROS", "ESPALDA"], "secondaryMuscles": [],
+      "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Inclina el torso hacia delante con la espalda recta y una mancuerna en cada mano.", "Abre los brazos hacia los lados con los codos un poco flexionados.", "Baja controlando sin balancear el cuerpo."],
+      "commonMistakes": ["Balancear el torso para subir", "Encoger los hombros hacia las orejas"],
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/pajaros_mancuernas"
+    },
+    {
+      "id": "jalon_supino", "name": "Jalón al pecho con agarre supino",
+      "primaryMuscles": ["ESPALDA"], "secondaryMuscles": ["BICEPS"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "JALON_VERTICAL", "isCompound": true,
+      "steps": ["Siéntate en la máquina con las palmas mirando hacia ti, al ancho de hombros.", "Tira de la barra hasta la parte alta del pecho llevando los codos abajo.", "Sube controlando hasta estirar los brazos."],
+      "commonMistakes": ["Echarse muy atrás", "Tirar solo con los brazos"],
+      "contraindications": [], "media": "exercises/jalon_supino"
+    },
+    {
+      "id": "dominadas_supinas", "name": "Dominadas supinas (chin-up)",
+      "primaryMuscles": ["ESPALDA", "BICEPS"], "secondaryMuscles": ["CORE"],
+      "equipment": "PESO_CORPORAL", "difficulty": "INTERMEDIO", "pattern": "JALON_VERTICAL", "isCompound": true,
+      "steps": ["Cuélgate de la barra con las palmas hacia ti, al ancho de hombros.", "Sube hasta pasar la barbilla por encima de la barra.", "Baja del todo controlando el movimiento."],
+      "commonMistakes": ["Balancearse para subir", "No bajar completamente"],
+      "contraindications": ["HOMBRO", "CODO"], "media": "exercises/dominadas_supinas"
+    },
+    {
+      "id": "remo_t", "name": "Remo en T",
+      "primaryMuscles": ["ESPALDA"], "secondaryMuscles": ["BICEPS", "ISQUIOS"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "JALON_HORIZONTAL", "isCompound": true,
+      "steps": ["Coloca un extremo de la barra fijo y agarra el otro con ambas manos.", "Inclina el torso con la espalda recta y las rodillas algo flexionadas.", "Tira de la barra hacia el abdomen y baja controlando."],
+      "commonMistakes": ["Redondear la espalda", "Levantar el torso para ayudarse"],
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/remo_t"
+    },
+    {
+      "id": "remo_polea_un_brazo", "name": "Remo en polea a un brazo",
+      "primaryMuscles": ["ESPALDA"], "secondaryMuscles": ["BICEPS"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "JALON_HORIZONTAL", "isCompound": true,
+      "steps": ["Sentado frente a la polea baja, agarra el estribo con una mano.", "Tira llevando el codo atrás y pegado al cuerpo, sin girar el torso.", "Estira el brazo despacio y repite; luego cambia de lado."],
+      "commonMistakes": ["Girar el torso para tirar más", "Encoger el hombro"],
+      "contraindications": [], "media": "exercises/remo_polea_un_brazo"
+    },
+    {
+      "id": "press_arnold", "name": "Press Arnold",
+      "primaryMuscles": ["HOMBROS"], "secondaryMuscles": ["TRICEPS"],
+      "equipment": "MANCUERNAS", "difficulty": "INTERMEDIO", "pattern": "EMPUJE_VERTICAL", "isCompound": true,
+      "steps": ["Sentado, mancuernas a la altura del pecho con las palmas hacia ti.", "Empuja hacia arriba girando las palmas hasta que miren al frente.", "Baja invirtiendo el giro."],
+      "commonMistakes": ["Arquear la espalda baja", "Bajar sin control"],
+      "contraindications": ["HOMBRO"], "media": "exercises/press_arnold"
+    },
+    {
+      "id": "elevaciones_laterales_polea", "name": "Elevaciones laterales en polea",
+      "primaryMuscles": ["HOMBROS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["De lado a una polea baja, agarra el estribo con la mano más alejada.", "Eleva el brazo hacia el lado hasta la altura del hombro.", "Baja despacio resistiendo la polea."],
+      "commonMistakes": ["Subir por encima del hombro", "Inclinar el cuerpo para ayudarse"],
+      "contraindications": ["HOMBRO"], "media": "exercises/elevaciones_laterales_polea"
+    },
+    {
+      "id": "curl_predicador", "name": "Curl en banco predicador",
+      "primaryMuscles": ["BICEPS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Apoya la parte trasera de los brazos en el banco y agarra la barra con las palmas arriba.", "Sube la barra flexionando los codos.", "Baja despacio hasta casi estirar los brazos."],
+      "commonMistakes": ["Estirar de golpe los codos abajo", "Despegar los brazos del banco"],
+      "contraindications": ["CODO"], "media": "exercises/curl_predicador"
+    },
+    {
+      "id": "curl_polea", "name": "Curl de bíceps en polea",
+      "primaryMuscles": ["BICEPS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["De pie frente a la polea baja con una barra recta.", "Sube la barra flexionando los codos sin moverlos de los costados.", "Baja controlando."],
+      "commonMistakes": ["Mover los codos hacia delante", "Balancear el cuerpo"],
+      "contraindications": [], "media": "exercises/curl_polea"
+    },
+    {
+      "id": "press_frances", "name": "Press francés con barra Z",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Acostado en un banco, barra Z arriba con los brazos estirados.", "Flexiona solo los codos bajando la barra hacia la frente.", "Estira los brazos de nuevo sin mover los codos."],
+      "commonMistakes": ["Abrir los codos", "Mover los hombros en vez de los codos"],
+      "contraindications": ["CODO"], "media": "exercises/press_frances"
+    },
+    {
+      "id": "extension_triceps_cuerda", "name": "Extensión de tríceps sobre la cabeza en polea",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["De espaldas a la polea, cuerda detrás de la cabeza con los codos apuntando arriba.", "Estira los brazos hacia delante y arriba.", "Regresa despacio hasta sentir el estiramiento del tríceps."],
+      "commonMistakes": ["Separar mucho los codos", "Arquear la espalda baja"],
+      "contraindications": ["CODO", "HOMBRO"], "media": "exercises/extension_triceps_cuerda"
+    },
+    {
+      "id": "patada_triceps", "name": "Patada de tríceps con mancuerna",
+      "primaryMuscles": ["TRICEPS"], "secondaryMuscles": [],
+      "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_SUPERIOR", "isCompound": false,
+      "steps": ["Inclinado con una mano y una rodilla apoyadas en el banco, codo pegado al cuerpo.", "Estira el brazo hacia atrás hasta dejarlo recto.", "Vuelve despacio sin mover el codo."],
+      "commonMistakes": ["Balancear la mancuerna", "Dejar caer el codo"],
+      "contraindications": [], "media": "exercises/patada_triceps"
+    },
+    {
+      "id": "sentadilla_hack", "name": "Sentadilla hack en máquina",
+      "primaryMuscles": ["CUADRICEPS", "GLUTEOS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "SENTADILLA", "isCompound": true,
+      "steps": ["Apoya la espalda en el respaldo y los hombros bajo las almohadillas.", "Baja flexionando las rodillas hasta que los muslos queden paralelos a la plataforma.", "Empuja con todo el pie para subir."],
+      "commonMistakes": ["Despegar la cadera del respaldo", "Rodillas hacia dentro"],
+      "contraindications": ["RODILLA"], "media": "exercises/sentadilla_hack"
+    },
+    {
+      "id": "step_up_mancuernas", "name": "Subida al cajón con mancuernas",
+      "primaryMuscles": ["CUADRICEPS", "GLUTEOS"], "secondaryMuscles": ["ISQUIOS"],
+      "equipment": "MANCUERNAS", "difficulty": "PRINCIPIANTE", "pattern": "ZANCADA", "isCompound": true,
+      "steps": ["De pie frente a un cajón o banco con una mancuerna en cada mano.", "Sube apoyando todo el pie y empujando con la pierna de arriba.", "Baja controlando y alterna las piernas."],
+      "commonMistakes": ["Impulsarse con la pierna de abajo", "Rodilla hacia dentro"],
+      "contraindications": ["RODILLA"], "media": "exercises/step_up_mancuernas"
+    },
+    {
+      "id": "zancada_caminando", "name": "Zancadas caminando",
+      "primaryMuscles": ["CUADRICEPS", "GLUTEOS"], "secondaryMuscles": ["ISQUIOS"],
+      "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "ZANCADA", "isCompound": true,
+      "steps": ["De pie con las manos en la cintura.", "Da un paso largo y baja hasta que la rodilla de atrás casi toque el suelo.", "Empuja con la pierna de delante y avanza con el siguiente paso."],
+      "commonMistakes": ["Pasos demasiado cortos", "Inclinar el torso hacia delante"],
+      "contraindications": ["RODILLA"], "media": "exercises/zancada_caminando"
+    },
+    {
+      "id": "buenos_dias", "name": "Buenos días con barra",
+      "primaryMuscles": ["ISQUIOS", "GLUTEOS"], "secondaryMuscles": ["ESPALDA"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "INTERMEDIO", "pattern": "BISAGRA", "isCompound": true,
+      "steps": ["Barra sobre los trapecios, pies al ancho de cadera y rodillas algo flexionadas.", "Lleva la cadera atrás inclinando el torso con la espalda recta.", "Sube apretando los glúteos."],
+      "commonMistakes": ["Redondear la espalda", "Bajar más allá de tu flexibilidad"],
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/buenos_dias"
+    },
+    {
+      "id": "hiperextensiones", "name": "Hiperextensiones",
+      "primaryMuscles": ["GLUTEOS", "ISQUIOS"], "secondaryMuscles": ["ESPALDA"],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "BISAGRA", "isCompound": true,
+      "steps": ["En el banco de hiperextensiones, cadera apoyada y pies sujetos.", "Baja el torso flexionando la cadera con la espalda recta.", "Sube hasta alinear el cuerpo, sin pasarte hacia atrás."],
+      "commonMistakes": ["Arquear la espalda al subir", "Hacerlo con rebote"],
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/hiperextensiones"
+    },
+    {
+      "id": "curl_nordico", "name": "Curl nórdico",
+      "primaryMuscles": ["ISQUIOS"], "secondaryMuscles": ["GLUTEOS"],
+      "equipment": "PESO_CORPORAL", "difficulty": "AVANZADO", "pattern": "AISLAMIENTO_INFERIOR", "isCompound": false,
+      "steps": ["De rodillas con los tobillos sujetos y el cuerpo recto.", "Inclínate hacia delante lo más despacio posible, frenando con los isquios.", "Ayúdate con las manos al llegar abajo y vuelve a subir."],
+      "commonMistakes": ["Doblar la cadera", "Dejarse caer sin control"],
+      "contraindications": ["RODILLA"], "media": "exercises/curl_nordico"
+    },
+    {
+      "id": "elevacion_talones_sentado", "name": "Elevación de talones sentado",
+      "primaryMuscles": ["PANTORRILLAS"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "AISLAMIENTO_INFERIOR", "isCompound": false,
+      "steps": ["Sentado en la máquina con la almohadilla sobre los muslos y las puntas en la plataforma.", "Sube los talones lo más alto posible.", "Baja despacio hasta estirar bien la pantorrilla."],
+      "commonMistakes": ["Rebotar abajo", "Recorrido corto"],
+      "contraindications": [], "media": "exercises/elevacion_talones_sentado"
+    },
+    {
+      "id": "crunch_polea", "name": "Crunch en polea",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": [],
+      "equipment": "GIMNASIO_COMPLETO", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
+      "steps": ["De rodillas frente a la polea alta, cuerda junto a la cabeza.", "Flexiona el tronco llevando los codos hacia las rodillas.", "Regresa despacio sin soltar la tensión del abdomen."],
+      "commonMistakes": ["Tirar con los brazos", "Mover la cadera en vez del tronco"],
+      "contraindications": [], "media": "exercises/crunch_polea"
+    },
+    {
+      "id": "elevacion_piernas_colgado", "name": "Elevación de piernas colgado",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": [],
+      "equipment": "PESO_CORPORAL", "difficulty": "INTERMEDIO", "pattern": "CORE", "isCompound": false,
+      "steps": ["Cuélgate de la barra con los brazos estirados.", "Sube las piernas hasta la horizontal sin balancearte.", "Baja despacio."],
+      "commonMistakes": ["Balancearse", "Bajar de golpe"],
+      "contraindications": ["HOMBRO"], "media": "exercises/elevacion_piernas_colgado"
+    },
+    {
+      "id": "escaladores", "name": "Escaladores",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": ["HOMBROS", "CUADRICEPS"],
+      "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
+      "steps": ["En posición de plancha con los brazos estirados.", "Lleva una rodilla hacia el pecho y regrésala.", "Alterna las piernas a ritmo constante."],
+      "commonMistakes": ["Subir la cadera", "Hundir la espalda"],
+      "contraindications": ["MUNECA"], "media": "exercises/escaladores"
+    },
+    {
+      "id": "giro_ruso", "name": "Giro ruso",
+      "primaryMuscles": ["CORE"], "secondaryMuscles": [],
+      "equipment": "PESO_CORPORAL", "difficulty": "PRINCIPIANTE", "pattern": "CORE", "isCompound": false,
+      "steps": ["Sentado con las rodillas flexionadas y el torso inclinado hacia atrás.", "Gira el tronco llevando las manos a un lado y luego al otro.", "Mantén la espalda recta durante todo el movimiento."],
+      "commonMistakes": ["Redondear la espalda", "Mover solo los brazos"],
+      "contraindications": ["ESPALDA_BAJA"], "media": "exercises/giro_ruso"
     }
   ]
 }

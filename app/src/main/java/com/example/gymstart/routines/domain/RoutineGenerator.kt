@@ -54,7 +54,7 @@ object RoutineGenerator {
      * Súbelo cuando cambien las reglas: las rutinas guardadas con otra versión se
      * regeneran al abrir la app (ver RoutineRepository.profileKey).
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Un hueco de la plantilla. Si se indica [muscle], se prefiere un ejercicio que lo trabaje. */
     data class Slot(val pattern: MovementPattern, val muscle: Muscle? = null)
@@ -139,6 +139,11 @@ object RoutineGenerator {
             Slot(JALON_HORIZONTAL), Slot(AISLAMIENTO_SUPERIOR, Muscle.HOMBROS),
             Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS), Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS),
         ),
+        upperB = listOf(
+            Slot(EMPUJE_HORIZONTAL), Slot(JALON_HORIZONTAL), Slot(EMPUJE_VERTICAL), Slot(JALON_VERTICAL),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.PECHO), Slot(AISLAMIENTO_SUPERIOR, Muscle.ESPALDA),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS), Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS),
+        ),
         lowerA = listOf(
             Slot(SENTADILLA), Slot(BISAGRA), Slot(ZANCADA),
             Slot(AISLAMIENTO_INFERIOR, Muscle.CUADRICEPS), Slot(AISLAMIENTO_INFERIOR, Muscle.ISQUIOS),
@@ -151,12 +156,13 @@ object RoutineGenerator {
         ),
         push = listOf(
             Slot(EMPUJE_HORIZONTAL), Slot(EMPUJE_VERTICAL), Slot(EMPUJE_HORIZONTAL, Muscle.HOMBROS),
-            Slot(AISLAMIENTO_SUPERIOR, Muscle.HOMBROS), Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS),
-            Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.PECHO), Slot(AISLAMIENTO_SUPERIOR, Muscle.HOMBROS),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS), Slot(AISLAMIENTO_SUPERIOR, Muscle.TRICEPS),
         ),
         pull = listOf(
             Slot(JALON_VERTICAL), Slot(JALON_HORIZONTAL), Slot(JALON_HORIZONTAL),
-            Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS), Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS), Slot(CORE),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.ESPALDA), Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS),
+            Slot(AISLAMIENTO_SUPERIOR, Muscle.BICEPS), Slot(CORE),
         ),
         legs = listOf(
             Slot(SENTADILLA), Slot(BISAGRA), Slot(ZANCADA),
