@@ -37,6 +37,8 @@ import com.example.gymstart.posture.camera.RecordScreen
 import com.example.gymstart.posture.ui.AnalysisReportScreen
 import com.example.gymstart.profile.ui.OnboardingScreen
 import com.example.gymstart.profile.ui.SettingsScreen
+import com.example.gymstart.progress.photos.ui.PhotoCaptureScreen
+import com.example.gymstart.progress.photos.ui.ProgressPhotosScreen
 import com.example.gymstart.progress.ui.HistoryScreen
 import com.example.gymstart.progress.ui.ProgressScreen
 import com.example.gymstart.routines.ui.RoutineScreen
@@ -62,6 +64,8 @@ object Routes {
     const val ANALYSIS = "posture/analysis/{exerciseId}/{video}"
 
     const val HISTORY = "history"
+    const val PHOTOS = "progress/photos"
+    const val PHOTO_CAPTURE = "progress/photos/capture"
 
     fun exercise(id: String) = "exercise/$id"
     fun workout(routineId: String, dayIndex: Int) = "workout/$routineId/$dayIndex"
@@ -146,7 +150,14 @@ private fun MainScaffold() {
             composable(Routes.EXERCISES) {
                 ExerciseListScreen(onExerciseClick = { nav.navigate(Routes.exercise(it)) })
             }
-            composable(Routes.PROGRESS) { ProgressScreen(onOpenHistory = {nav.navigate(Routes.HISTORY)}) }
+            composable(Routes.PROGRESS) {
+                ProgressScreen(
+                    onOpenHistory = { nav.navigate(Routes.HISTORY) },
+                    onOpenPhotos = { nav.navigate(Routes.PHOTOS) },
+                )
+            }
+            composable(Routes.PHOTOS) { ProgressPhotosScreen(onTakePhoto = { nav.navigate(Routes.PHOTO_CAPTURE) }) }
+            composable(Routes.PHOTO_CAPTURE) { PhotoCaptureScreen(onSaved = { nav.popBackStack() }) }
             composable(Routes.HISTORY) { HistoryScreen(showSyncState = !sync.isGuest) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(syncStatus = sync, onEditProfile = { nav.navigate(Routes.EDIT_PROFILE) })

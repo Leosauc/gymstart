@@ -28,4 +28,5 @@ object DatabaseModule {
     @Provides fun provideWorkoutDao(db: AppDatabase) = db.workoutDao()
     @Provides fun providePostureReportDao(db: AppDatabase) = db.postureReportDao()
     @Provides fun provideSyncStatusDao(db: AppDatabase) = db.syncStatusDao()
+    @Provides fun provideProgressPhotoDao(db: AppDatabase) = db.progressPhotoDao()
 }

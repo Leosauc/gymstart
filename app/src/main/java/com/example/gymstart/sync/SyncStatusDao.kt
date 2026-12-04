@@ -18,7 +18,8 @@ interface SyncStatusDao {
           (SELECT COUNT(*) FROM sessions WHERE ownerId = :uid AND pendienteSync = 1) +
           (SELECT COUNT(*) FROM sets st JOIN sessions s ON st.sessionId = s.id
              WHERE s.ownerId = :uid AND st.pendienteSync = 1) +
-          (SELECT COUNT(*) FROM posture_reports WHERE ownerId = :uid AND pendienteSync = 1)
+          (SELECT COUNT(*) FROM posture_reports WHERE ownerId = :uid AND pendienteSync = 1) +
+          (SELECT COUNT(*) FROM progress_photos WHERE ownerId = :uid AND pendienteSync = 1)
         """
     )
     fun observePendingCount(uid: String): Flow<Int>

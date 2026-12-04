@@ -18,6 +18,8 @@ import com.example.gymstart.auth.data.AuthRepository
 import com.example.gymstart.core.util.now
 import com.example.gymstart.posture.data.PostureReportDao
 import com.example.gymstart.profile.data.ProfileDao
+import com.example.gymstart.progress.photos.data.ProgressPhotoDao
+import com.example.gymstart.progress.photos.data.ProgressPhotoRepository
 import com.example.gymstart.routines.data.RoutineDao
 import com.example.gymstart.workout.data.WorkoutDao
 import com.google.firebase.firestore.CollectionReference
@@ -55,6 +57,8 @@ class SyncWorker @AssistedInject constructor(
     private val routineDao: RoutineDao,
     private val workoutDao: WorkoutDao,
     private val postureDao: PostureReportDao,
+    private val photoDao: ProgressPhotoDao,
+    private val photoRepository: ProgressPhotoRepository,
 ) : CoroutineWorker(appContext, params) {
 
     private val prefs = appContext.getSharedPreferences("sync", Context.MODE_PRIVATE)
@@ -118,6 +122,11 @@ class SyncWorker @AssistedInject constructor(
             val remote = d.toPostureReport(localVideo = local?.videoFileName)
             if (local == null || remote.updatedAt > local.updatedAt) postureDao.upsert(remote)
         }
+        changedSince(uid, PHOTOS, since).forEach { d ->
+            val remote = d.toProgressPhoto()
+            val local = photoDao.get(remote.id)
+            if (local == null || remote.updatedAt > local.updatedAt) photoRepository.saveFromCloud(remote, d.imageBytes())
+        }
     }
 
     // ---------------- PUSH ----------------
@@ -149,6 +158,11 @@ class SyncWorker @AssistedInject constructor(
         postureDao.pendingSync().filter { it.ownerId == uid }.forEach {
             col(uid, POSTURE).document(it.id).set(it.toDoc()).await()
             postureDao.markSynced(it.id, it.updatedAt)
+        }
+        photoDao.pendingSync().filter { it.ownerId == uid }.forEach {
+            val image = if (it.deleted) null else photoRepository.readBytes(it) ?: return@forEach
+            col(uid, PHOTOS).document(it.id).set(it.toDoc(image)).await()
+            photoDao.markSynced(it.id, it.updatedAt)
         }
     }
 
@@ -195,6 +209,7 @@ class SyncWorker @AssistedInject constructor(
         private const val SESSIONS = "sessions"
         private const val SETS = "sets"
         private const val POSTURE = "posture_reports"
+        private const val PHOTOS = "progress_photos"
 
         private fun keyLastPull(uid: String) = "last_pull_$uid"
         private fun keyLastSuccess(uid: String) = "last_success_$uid"

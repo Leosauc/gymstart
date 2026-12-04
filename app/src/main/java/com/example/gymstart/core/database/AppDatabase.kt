@@ -9,6 +9,8 @@ import com.example.gymstart.posture.data.PostureReportEntity
 import com.example.gymstart.posture.data.PostureReportDao
 import com.example.gymstart.profile.data.ProfileDao
 import com.example.gymstart.profile.data.ProfileEntity
+import com.example.gymstart.progress.photos.data.ProgressPhotoDao
+import com.example.gymstart.progress.photos.data.ProgressPhotoEntity
 import com.example.gymstart.routines.data.RoutineDao
 import com.example.gymstart.routines.data.RoutineEntity
 import com.example.gymstart.routines.data.RoutineExerciseEntity
@@ -41,11 +43,13 @@ import androidx.room.AutoMigration
         SessionEntity::class,
         SetEntity::class,
         PostureReportEntity::class,
+        ProgressPhotoEntity::class,
     ],
-    version = 3,
+    version = 4,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // sets.deleted (borrado lógico)
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4), // tabla progress_photos
     ],
     exportSchema = true,
 )
@@ -57,6 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun postureReportDao(): PostureReportDao
     abstract fun syncStatusDao(): SyncStatusDao
+    abstract fun progressPhotoDao(): ProgressPhotoDao
 
     companion object {
         const val NAME = "gymstart.db"

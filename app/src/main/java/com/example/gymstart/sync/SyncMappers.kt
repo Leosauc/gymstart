@@ -2,10 +2,12 @@ package com.example.gymstart.sync
 
 import com.example.gymstart.posture.data.PostureReportEntity
 import com.example.gymstart.profile.data.ProfileEntity
+import com.example.gymstart.progress.photos.data.ProgressPhotoEntity
 import com.example.gymstart.routines.data.RoutineEntity
 import com.example.gymstart.routines.data.RoutineExerciseEntity
 import com.example.gymstart.workout.data.SessionEntity
 import com.example.gymstart.workout.data.SetEntity
+import com.google.firebase.firestore.Blob
 
 /** Conversión entidad Room ↔ documento Firestore. Firestore devuelve números como Long o Double. */
 internal typealias Doc = Map<String, Any?>
@@ -102,3 +104,19 @@ internal fun Doc.toPostureReport(localVideo: String?) = PostureReportEntity(
     repCount = int("repCount"), summary = str("summary"), findingsJson = strOrNull("findingsJson") ?: "[]",
     videoFileName = localVideo, updatedAt = long("updatedAt"), pendienteSync = false,
 )
+
+// ---- Fotos de progreso ----
+// La imagen viaja como Blob (bytes) dentro del mismo documento: Firestore admite hasta 1 MiB por documento
+// y cada foto se comprime a menos de 600 KB. Si se borró, se sube sin imagen.
+internal fun ProgressPhotoEntity.toDoc(image: ByteArray?): Doc = buildMap {
+    put("id", id); put("ownerId", ownerId); put("takenAt", takenAt)
+    put("updatedAt", updatedAt); put("deleted", deleted)
+    if (!deleted && image != null) put("image", Blob.fromBytes(image))
+}
+
+internal fun Doc.toProgressPhoto() = ProgressPhotoEntity(
+    id = str("id"), ownerId = str("ownerId"), takenAt = long("takenAt"), fileName = "${str("id")}.jpg",
+    updatedAt = long("updatedAt"), pendienteSync = false, deleted = bool("deleted"),
+)
+
+internal fun Doc.imageBytes(): ByteArray? = (this["image"] as? Blob)?.toBytes()

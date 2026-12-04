@@ -109,7 +109,8 @@ class ProgressViewModel @Inject constructor(
 
 @Composable
 fun ProgressScreen(
-    onOpenHistory:() -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenPhotos: () -> Unit,
     viewModel: ProgressViewModel = hiltViewModel()) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     val factor = if (s.units == Units.LB) 2.20462 else 1.0
@@ -122,6 +123,9 @@ fun ProgressScreen(
         Text("Progreso", style = MaterialTheme.typography.headlineSmall)
         OutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) {
             Text("Ver historial de entrenamientos")
+        }
+        OutlinedButton(onClick = onOpenPhotos, modifier = Modifier.fillMaxWidth()) {
+            Text("📸 Fotos de progreso")
         }
         if (s.trained.isEmpty()) {
             Text("Aún no tienes entrenamientos registrados.")

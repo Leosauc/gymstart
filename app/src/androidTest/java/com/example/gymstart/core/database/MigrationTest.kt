@@ -76,6 +76,29 @@ class MigrationTest {
     }
 
     @Test
+    fun migrar_de_3_a_4_agrega_fotos_sin_tocar_las_series() {
+        helper.createDatabase(dbName, 3).apply {
+            insertV1Data(this)
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 4, true)
+
+        db.query("SELECT COUNT(*) FROM sets").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("las series siguen ahí", 1, c.getInt(0))
+        }
+        db.execSQL(
+            "INSERT INTO progress_photos (id, ownerId, takenAt, fileName, updatedAt, pendienteSync) " +
+                "VALUES ('p1', 'u1', 1, 'p1.jpg', 1, 1)"
+        )
+        db.query("SELECT deleted FROM progress_photos WHERE id = 'p1'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("por defecto no está borrada", 0, c.getInt(0))
+        }
+    }
+
+    @Test
     fun la_app_lee_con_room_los_datos_migrados() {
         helper.createDatabase(dbName, 1).apply {
             insertV1Data(this)
