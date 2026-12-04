@@ -65,7 +65,8 @@ class RoutineRepository @Inject constructor(
         dao.upsertItems(listOf(item.copy(exerciseId = newExerciseId, updatedAt = now(), pendienteSync = true)))
     }
 
+    /** Si cambia el cuestionario o las reglas del generador, la rutina se regenera. */
     private fun profileKey(p: Profile) = listOf(
-        p.goal, p.level, p.daysPerWeek, p.sessionMinutes, p.equipment, p.injuries.sorted(),
+        "v${RoutineGenerator.VERSION}", p.goal, p.level, p.daysPerWeek, p.sessionMinutes, p.equipment, p.injuries.sorted(),
     ).joinToString("|")
 }
