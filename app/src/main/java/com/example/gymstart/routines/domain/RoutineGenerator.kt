@@ -13,6 +13,7 @@ import com.example.gymstart.exercises.domain.MovementPattern.JALON_VERTICAL
 import com.example.gymstart.exercises.domain.MovementPattern.SENTADILLA
 import com.example.gymstart.exercises.domain.MovementPattern.ZANCADA
 import com.example.gymstart.exercises.domain.Muscle
+import com.example.gymstart.exercises.domain.unsuitableReasons
 import com.example.gymstart.profile.domain.Goal
 import com.example.gymstart.profile.domain.Level
 import com.example.gymstart.profile.domain.Profile
@@ -287,10 +288,8 @@ object RoutineGenerator {
                 isSuitable(it, profile)
         }
 
-    fun isSuitable(e: Exercise, p: Profile): Boolean =
-        p.equipment.allows(e.equipment) &&
-            e.difficulty.ordinal <= p.level.ordinal &&
-            e.contraindications.none { it in p.injuries }
+    /** Equipo disponible, nivel suficiente y sin lesiones que lo contraindiquen (ver unsuitableReasons). */
+    fun isSuitable(e: Exercise, p: Profile): Boolean = e.unsuitableReasons(p).isEmpty()
 
     private fun pick(
         slot: Slot,
