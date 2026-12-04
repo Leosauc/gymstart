@@ -40,6 +40,8 @@ import com.example.gymstart.profile.ui.SettingsScreen
 import com.example.gymstart.progress.ui.HistoryScreen
 import com.example.gymstart.progress.ui.ProgressScreen
 import com.example.gymstart.routines.ui.RoutineScreen
+import com.example.gymstart.sync.ui.OfflineBanner
+import com.example.gymstart.sync.ui.SyncStatusViewModel
 import com.example.gymstart.workout.ui.ActiveWorkoutScreen
 
 object Routes {
@@ -116,8 +118,11 @@ private fun MainScaffold() {
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
     val showBar = tabs.any { it.route == current }
+    val syncViewModel: SyncStatusViewModel = hiltViewModel()
+    val sync by syncViewModel.status.collectAsStateWithLifecycle()
 
     Scaffold(
+        topBar = { if (!sync.online) OfflineBanner(sync.isGuest) },
         bottomBar = {
             if (showBar) NavigationBar {
                 tabs.forEach { tab ->
@@ -142,9 +147,9 @@ private fun MainScaffold() {
                 ExerciseListScreen(onExerciseClick = { nav.navigate(Routes.exercise(it)) })
             }
             composable(Routes.PROGRESS) { ProgressScreen(onOpenHistory = {nav.navigate(Routes.HISTORY)}) }
-            composable (Routes.HISTORY){ HistoryScreen() }
+            composable(Routes.HISTORY) { HistoryScreen(showSyncState = !sync.isGuest) }
             composable(Routes.SETTINGS) {
-                SettingsScreen(onEditProfile = { nav.navigate(Routes.EDIT_PROFILE) })
+                SettingsScreen(syncStatus = sync, onEditProfile = { nav.navigate(Routes.EDIT_PROFILE) })
             }
             composable(Routes.EDIT_PROFILE) {
                 OnboardingScreen(onFinished = { nav.popBackStack() })

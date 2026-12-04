@@ -33,6 +33,7 @@ import com.example.gymstart.core.util.toDateString
 import com.example.gymstart.exercises.data.ExerciseRepository
 import com.example.gymstart.profile.data.ProfileRepository
 import com.example.gymstart.profile.domain.Units
+import com.example.gymstart.sync.ui.SyncChip
 import com.example.gymstart.workout.data.SessionEntity
 import com.example.gymstart.workout.data.SetEntity
 import com.example.gymstart.workout.data.WorkoutDao
@@ -50,6 +51,8 @@ data class HistoryItem(
     val exercises: List<Pair<String, List<SetEntity>>>,
     val totalSets: Int,
     val volumeKg: Double,
+    /** La sesión o alguna de sus series aún no se sube a Firestore. */
+    val pendingSync: Boolean,
 )
 
 data class HistoryUi(
@@ -85,6 +88,7 @@ class HistoryViewModel @Inject constructor(
                         .map { (id, list) -> (names[id] ?: id) to list },
                     totalSets = sessionSets.size,
                     volumeKg = sessionSets.sumOf { it.weightKg * it.reps },
+                    pendingSync = s.pendienteSync || sessionSets.any { it.pendienteSync },
                 )
             },
         )
@@ -92,7 +96,10 @@ class HistoryViewModel @Inject constructor(
 }
 
 @Composable
-fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryScreen(
+    showSyncState: Boolean,
+    viewModel: HistoryViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     if (state.items.isEmpty()) {
@@ -109,13 +116,13 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     ) {
         item { Text("Historial", style = MaterialTheme.typography.headlineSmall) }
         items(state.items, key = { it.session.id }) { item ->
-            SessionCard(item, state.units)
+            SessionCard(item, state.units, showSyncState)
         }
     }
 }
 
 @Composable
-private fun SessionCard(item: HistoryItem, units: Units) {
+private fun SessionCard(item: HistoryItem, units: Units, showSyncState: Boolean) {
     var expanded by rememberSaveable(item.session.id) { mutableStateOf(false) }
     val factor = if (units == Units.LB) 2.20462 else 1.0
     val u = units.label
@@ -145,6 +152,7 @@ private fun SessionCard(item: HistoryItem, units: Units) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
+            if (showSyncState) SyncChip(pending = item.pendingSync)
 
             AnimatedVisibility(expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

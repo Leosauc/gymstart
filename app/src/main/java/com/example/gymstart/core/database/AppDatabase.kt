@@ -12,6 +12,7 @@ import com.example.gymstart.profile.data.ProfileEntity
 import com.example.gymstart.routines.data.RoutineDao
 import com.example.gymstart.routines.data.RoutineEntity
 import com.example.gymstart.routines.data.RoutineExerciseEntity
+import com.example.gymstart.sync.SyncStatusDao
 import com.example.gymstart.workout.data.SessionEntity
 import com.example.gymstart.workout.data.SetEntity
 import com.example.gymstart.workout.data.WorkoutDao
@@ -55,6 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun workoutDao(): WorkoutDao
     abstract fun postureReportDao(): PostureReportDao
+    abstract fun syncStatusDao(): SyncStatusDao
 
     companion object {
         const val NAME = "gymstart.db"

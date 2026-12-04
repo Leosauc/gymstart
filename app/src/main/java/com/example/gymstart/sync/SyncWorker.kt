@@ -11,6 +11,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.gymstart.auth.data.AuthRepository
@@ -25,6 +26,8 @@ import com.google.firebase.firestore.SetOptions
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -66,7 +69,10 @@ class SyncWorker @AssistedInject constructor(
             val lastPull = prefs.getLong(keyLastPull(uid), 0L)
             pull(uid, lastPull)
             push(uid)
-            prefs.edit { putLong(keyLastPull(uid), startedAt) }
+            prefs.edit {
+                putLong(keyLastPull(uid), startedAt)
+                putLong(keyLastSuccess(uid), now())
+            }
             Result.success()
         } catch (e: Exception) {
             if (runAttemptCount < 5) Result.retry() else Result.failure()
@@ -156,6 +162,27 @@ class SyncWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(ONE_TIME, ExistingWorkPolicy.REPLACE, request)
         }
+
+        /**
+         * Sincronización automática cuando hay cambios pendientes. No cancela una que ya esté corriendo:
+         * se encola después (APPEND_OR_REPLACE) y espera a que haya red gracias a la restricción.
+         */
+        fun syncWhenOnline() {
+            val request = OneTimeWorkRequestBuilder<SyncWorker>()
+                .setConstraints(networkConstraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(ONE_TIME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+
+        /** true mientras una sincronización está subiendo o bajando datos. */
+        val isRunning: Flow<Boolean> = WorkManager.getInstance(context)
+            .getWorkInfosForUniqueWorkFlow(ONE_TIME)
+            .map { infos -> infos.any { it.state == WorkInfo.State.RUNNING } }
+
+        /** Hora de la última sincronización completa del usuario, o null si nunca. */
+        fun lastSuccess(uid: String): Long? = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
+            .getLong(keyLastSuccess(uid), 0L).takeIf { it > 0 }
     }
 
     companion object {
@@ -170,6 +197,7 @@ class SyncWorker @AssistedInject constructor(
         private const val POSTURE = "posture_reports"
 
         private fun keyLastPull(uid: String) = "last_pull_$uid"
+        private fun keyLastSuccess(uid: String) = "last_success_$uid"
 
         private val networkConstraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)

@@ -25,10 +25,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import com.example.gymstart.sync.ui.SyncStatus
+import com.example.gymstart.sync.ui.SyncStatusCard
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun SettingsScreen(
+    syncStatus: SyncStatus,
     onEditProfile: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -78,8 +81,13 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
-            Button(onClick = viewModel::backupNow, modifier = Modifier.fillMaxWidth()) {
-                Text("Respaldar ahora")
+            SyncStatusCard(syncStatus)
+            Button(
+                onClick = viewModel::backupNow,
+                enabled = syncStatus.online && !syncStatus.running,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (syncStatus.online) "Respaldar ahora" else "Respaldar ahora (sin conexión)")
             }
         }
 
