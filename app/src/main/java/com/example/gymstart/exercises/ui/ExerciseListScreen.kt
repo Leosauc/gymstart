@@ -3,9 +3,15 @@ package com.example.gymstart.exercises.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import com.example.gymstart.exercises.domain.ExerciseFilter
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -36,13 +42,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
-data class ExerciseFilter(
-    val query: String = "",
-    val muscle: Muscle? = null,
-    val equipment: Equipment? = null,
-    val level: Level? = null,
-)
-
 @HiltViewModel
 class ExerciseListViewModel @Inject constructor(
     repository: ExerciseRepository,
@@ -50,19 +49,14 @@ class ExerciseListViewModel @Inject constructor(
     val filter = MutableStateFlow(ExerciseFilter())
 
     val exercises: StateFlow<List<Exercise>> =
-        combine(repository.observeAll(), filter) { all, f ->
-            all.filter { e ->
-                (f.query.isBlank() || e.name.contains(f.query, ignoreCase = true)) &&
-                    (f.muscle == null || f.muscle in e.primaryMuscles || f.muscle in e.secondaryMuscles) &&
-                    (f.equipment == null || e.equipment == f.equipment) &&
-                    (f.level == null || e.difficulty == f.level)
-            }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        combine(repository.observeAll(), filter) { all, f -> all.filter(f::matches) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun setQuery(q: String) = filter.update { it.copy(query = q) }
     fun toggleMuscle(m: Muscle) = filter.update { it.copy(muscle = if (it.muscle == m) null else m) }
     fun toggleEquipment(e: Equipment) = filter.update { it.copy(equipment = if (it.equipment == e) null else e) }
     fun toggleLevel(l: Level) = filter.update { it.copy(level = if (it.level == l) null else l) }
+    fun clearFilters() { filter.value = ExerciseFilter() }
 }
 
 @Composable
@@ -83,10 +77,28 @@ fun ExerciseListScreen(
             ChipRow(Muscle.entries, f.muscle, { it.label }, viewModel::toggleMuscle)
             ChipRow(Equipment.entries, f.equipment, { it.label }, viewModel::toggleEquipment)
             ChipRow(Level.entries, f.level, { it.label }, viewModel::toggleLevel)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (list.size == 1) "1 ejercicio" else "${list.size} ejercicios",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                if (f.isActive) {
+                    TextButton(onClick = viewModel::clearFilters) { Text("Limpiar filtros") }
+                }
+            }
+        }
+        if (list.isEmpty() && f.isActive) {
+            Text(
+                "No hay ejercicios con estos filtros.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
         LazyColumn {
             items(list, key = { it.id }) { e ->
                 ListItem(
+                    leadingContent = { ExerciseThumbnail(e.media, Modifier.size(width = 72.dp, height = 48.dp)) },
                     headlineContent = { Text(e.name) },
                     supportingContent = {
                         Text("${e.primaryMuscles.joinToString { it.label }} · ${e.equipment.label} · ${e.difficulty.label}")

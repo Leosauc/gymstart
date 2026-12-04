@@ -1,11 +1,16 @@
 package com.example.gymstart.exercises.ui
 
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -73,6 +78,42 @@ fun ExerciseAnimation(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+        }
+    }
+}
+
+/** Miniaturas ya cargadas, para no volver a leerlas al hacer scroll arriba y abajo. */
+private val thumbnailCache = LruCache<String, ImageBitmap>(80)
+
+/** Primera foto del ejercicio en pequeño, para la lista de la biblioteca. */
+@Composable
+fun ExerciseThumbnail(media: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val bitmap by produceState(initialValue = thumbnailCache.get(media), media) {
+        if (value != null || media.isBlank()) return@produceState
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.assets.open("$media/0.jpg").use { stream ->
+                    // inSampleSize = 4 → 1/4 del tamaño: suficiente para una miniatura y gasta mucha menos memoria.
+                    val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+                    BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }?.also { thumbnailCache.put(media, it) }
+    }
+
+    Box(
+        modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        bitmap?.let {
+            Image(
+                bitmap = it,
+                contentDescription = null, // decorativa: el nombre ya está al lado
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
